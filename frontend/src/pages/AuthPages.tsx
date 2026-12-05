@@ -5,23 +5,45 @@
 //   PendingPage: signed in but not approved yet (also shown to rejected/revoked
 //                 users, who are never told otherwise)
 
-import { useState } from "react";
+import { Fragment, useState, type CSSProperties } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { logout, signInWithGoogle } from "../api/auth";
 import { ApiError } from "../api/client";
 import { GoogleSignInButton, googleSignOut } from "../components/GoogleSignInButton";
+import { HouseAnimation } from "../components/HouseAnimation";
 import { Rating } from "../components/PropertyHistory";
 import { ME_KEY } from "../hooks/useMe";
 
+/** The same lockup as the app nav: the animated house and "lookbyb". */
 function BrandMark() {
   return (
     <div className="auth__brand">
-      <span className="brand-tile" aria-hidden="true">
-        BYB
-      </span>
-      <span className="auth__wordmark">Before You Buy</span>
+      <HouseAnimation width={32} className="house--nav" />
+      <span className="appnav__wordmark">lookbyb</span>
     </div>
+  );
+}
+
+const HEADLINE = ["Know", "a", "home's", "history", "before", "you", "buy."];
+
+/** The headline, word by word: each rises in turn and the last ("buy.") ends
+ * blue and underlined (.landing-word in styles.css). */
+function AnimatedHeadline() {
+  return (
+    <>
+      {HEADLINE.map((word, i) => (
+        <Fragment key={i}>
+          {i > 0 && " "}
+          <span
+            className={`landing-word${i === HEADLINE.length - 1 ? " landing-word--key" : ""}`}
+            style={{ "--d": `${0.15 + i * 0.07}s` } as CSSProperties}
+          >
+            {word}
+          </span>
+        </Fragment>
+      ))}
+    </>
   );
 }
 
@@ -70,7 +92,7 @@ export function SignInPage() {
       <section className="landing__intro" aria-labelledby="landing-heading">
         <p className="eyebrow">Property research for England and Wales</p>
         <h1 id="landing-heading" className="landing__headline">
-          Know a home's history before you buy.
+          <AnimatedHeadline />
         </h1>
         <p className="landing__lede">
           Look up a home and see every recorded sale and every energy certificate
