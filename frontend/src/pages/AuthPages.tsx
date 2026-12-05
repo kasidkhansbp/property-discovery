@@ -1,5 +1,7 @@
 // The two screens a visitor sees before they're let in:
-//   SignInPage:  signed out: "Continue with Google" (signing in also requests access)
+//   SignInPage:  signed out. A landing page that says what Before You Buy is
+//                for (pitch, what you get, an example timeline) beside the
+//                "Continue with Google" card (signing in also requests access)
 //   PendingPage: signed in but not approved yet (also shown to rejected/revoked
 //                 users, who are never told otherwise)
 
@@ -9,18 +11,25 @@ import { useQueryClient } from "@tanstack/react-query";
 import { logout, signInWithGoogle } from "../api/auth";
 import { ApiError } from "../api/client";
 import { GoogleSignInButton, googleSignOut } from "../components/GoogleSignInButton";
+import { Rating } from "../components/PropertyHistory";
 import { ME_KEY } from "../hooks/useMe";
+
+function BrandMark() {
+  return (
+    <div className="auth__brand">
+      <span className="brand-tile" aria-hidden="true">
+        BYB
+      </span>
+      <span className="auth__wordmark">Before You Buy</span>
+    </div>
+  );
+}
 
 function AuthCard({ children }: { children: React.ReactNode }) {
   return (
     <main className="auth">
       <div className="auth__card">
-        <div className="auth__brand">
-          <span className="brand-tile" aria-hidden="true">
-            BYB
-          </span>
-          <span className="auth__wordmark">Before You Buy</span>
-        </div>
+        <BrandMark />
         <p className="auth__tagline">
           Know a home's history before you buy.
         </p>
@@ -53,19 +62,117 @@ export function SignInPage() {
   }
 
   return (
-    <AuthCard>
-      <h1 className="auth__title">Sign in</h1>
-      <p className="auth__text">
-        Invite-only for now. Continue with Google to sign in or request access.
-      </p>
-      <GoogleSignInButton onCredential={onCredential} />
-      {busy && <p className="auth__hint">Signing you in…</p>}
-      {error && (
-        <p className="auth__error" role="alert">
-          {error}
+    <main className="landing">
+      <header className="landing__top">
+        <BrandMark />
+      </header>
+
+      <section className="landing__intro" aria-labelledby="landing-heading">
+        <p className="eyebrow">Property research for England and Wales</p>
+        <h1 id="landing-heading" className="landing__headline">
+          Know a home's history before you buy.
+        </h1>
+        <p className="landing__lede">
+          Look up a home and see every recorded sale and every energy certificate
+          on one timeline. Check what it sold for, how often it has changed hands
+          and how efficient it is before you make an offer.
         </p>
-      )}
-    </AuthCard>
+      </section>
+
+      <section className="landing__card" aria-labelledby="signin-heading">
+        <h2 id="signin-heading" className="auth__title">
+          Sign in
+        </h2>
+        <p className="auth__text">
+          Invite-only for now. Continue with Google to sign in or request access.
+        </p>
+        <GoogleSignInButton onCredential={onCredential} />
+        {busy && <p className="auth__hint">Signing you in…</p>}
+        {error && (
+          <p className="auth__error" role="alert">
+            {error}
+          </p>
+        )}
+      </section>
+
+      <section className="landing__features" aria-label="What you get">
+        <ul className="landing__list">
+          {FEATURES.map((f) => (
+            <li key={f.title} className="landing__feature">
+              <span className="landing__feature-mark" aria-hidden="true" />
+              <div>
+                <h3 className="landing__feature-title">{f.title}</h3>
+                <p className="landing__feature-text">{f.text}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <ExampleTimeline />
+
+      <footer className="landing__footer">
+        Built on open data from HM Land Registry Price Paid, the EPC register and
+        Ordnance Survey Open UPRN.
+      </footer>
+    </main>
+  );
+}
+
+const FEATURES = [
+  {
+    title: "Every recorded sale",
+    text: "Price paid, date, freehold or leasehold and new-build flag for each sale, from HM Land Registry.",
+  },
+  {
+    title: "Every energy certificate",
+    text: "Current and potential EPC rating, floor area, construction age and tenure for each certificate.",
+  },
+  {
+    title: "One home, one record",
+    text: "Sales and certificates are linked to the home's unique property reference number (UPRN), with a map link to its exact location.",
+  },
+];
+
+/** A static, made-up example of the property timeline, so a visitor can see
+ * what they get before signing in. Not real data, and labelled as such. */
+function ExampleTimeline() {
+  return (
+    <section className="landing__example" aria-labelledby="example-heading">
+      <div className="landing__example-head">
+        <h2 id="example-heading" className="eyebrow">
+          What you'll see
+        </h2>
+        <span className="landing__example-tag">Example</span>
+      </div>
+      <p className="landing__example-address">3-bed semi-detached house</p>
+      <ol className="landing__timeline">
+        <li>
+          <span className="landing__when">Mar 2021</span>
+          <span className="landing__what">Sold</span>
+          <span className="landing__value">£285,000</span>
+        </li>
+        <li>
+          <span className="landing__when">Jan 2021</span>
+          <span className="landing__what">EPC certificate</span>
+          <span className="landing__value landing__value--rating">
+            <Rating band="D" />
+            <span aria-label="could reach">→</span>
+            <Rating band="B" />
+          </span>
+        </li>
+        <li>
+          <span className="landing__when">Jul 2014</span>
+          <span className="landing__what">Sold</span>
+          <span className="landing__value">£192,500</span>
+        </li>
+        <li>
+          <span className="landing__when">Oct 2003</span>
+          <span className="landing__what">Sold</span>
+          <span className="landing__value">£121,000</span>
+        </li>
+      </ol>
+    </section>
   );
 }
 

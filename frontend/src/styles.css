@@ -1271,3 +1271,214 @@ button.epc-card:hover {
   border-color: var(--danger);
   color: var(--danger);
 }
+
+/* ---- Sign-in landing page --------------------------------------------------
+   Says what Before You Buy is for before asking anyone to sign in.
+   Phone: one column in reading order (pitch, sign-in, features, example), so
+   the sign-in button is reachable without scrolling past the whole pitch.
+   Wide: the pitch and features on the left, sign-in and example on the right. */
+
+.landing {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "top"
+    "intro"
+    "card"
+    "features"
+    "example"
+    "footer";
+  gap: 24px;
+}
+
+.landing__top { grid-area: top; }
+.landing__intro { grid-area: intro; }
+.landing__card { grid-area: card; }
+.landing__features { grid-area: features; }
+.landing__example { grid-area: example; }
+.landing__footer { grid-area: footer; }
+
+.landing__intro .eyebrow {
+  margin: 0 0 12px;
+}
+
+.landing__headline {
+  margin: 0;
+  font-size: 32px;
+  line-height: 1.15;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--text);
+}
+
+.landing__lede {
+  margin: 14px 0 0;
+  max-width: 56ch;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* The sign-in card: the one surface with a shadow, so the eye lands on it. */
+.landing__card {
+  align-self: start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.landing__card .auth__title {
+  margin: 0;
+}
+
+.landing__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 20px;
+}
+
+.landing__feature {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: 14px;
+}
+
+/* A small brand-blue square per point, echoing the BYB tile. */
+.landing__feature-mark {
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.landing__feature-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.landing__feature-text {
+  margin: 4px 0 0;
+  color: var(--muted);
+  max-width: 52ch;
+}
+
+/* The example timeline: a flat panel, quieter than the sign-in card. */
+.landing__example {
+  align-self: start;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+}
+
+.landing__example-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.landing__example-head .eyebrow {
+  margin: 0;
+}
+
+.landing__example-tag {
+  font-size: 12px;
+  color: var(--muted);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  padding: 0 6px;
+}
+
+.landing__example-address {
+  margin: 10px 0 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.landing__timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.landing__timeline li {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+.landing__when {
+  color: var(--muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing__what {
+  color: var(--text);
+}
+
+.landing__value {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.landing__value--rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.landing__footer {
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--faint);
+}
+
+@media (min-width: 960px) {
+  .landing {
+    padding: 32px 32px 40px;
+    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-areas:
+      "top top"
+      "intro card"
+      "features example"
+      "footer footer";
+    column-gap: 72px;
+    row-gap: 40px;
+  }
+
+  .landing__intro {
+    padding-top: 24px;
+  }
+
+  .landing__headline {
+    font-size: 48px;
+  }
+
+  .landing__lede {
+    font-size: 17px;
+  }
+}
