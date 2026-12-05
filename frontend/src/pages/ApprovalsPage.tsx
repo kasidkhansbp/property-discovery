@@ -48,7 +48,7 @@ const dateFmt = new Intl.DateTimeFormat("en-GB", {
 });
 
 function fmt(ts: string | null) {
-  return ts ? dateFmt.format(new Date(ts)) : "n/a";
+  return ts ? dateFmt.format(new Date(ts)) : "-";
 }
 
 export function ApprovalsPage() {

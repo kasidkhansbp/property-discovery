@@ -81,13 +81,13 @@ function SummaryStrip({ rows }: { rows: QualitySummaryRow[] }) {
             <div className="summary-card__value" style={{ color: `hsl(${hue} 65% 42%)` }}>
               {row.average_coverage_pct != null
                 ? `${row.average_coverage_pct.toFixed(1)}%`
-                : "n/a"}
+                : "-"}
             </div>
             <div className="summary-card__sub">
               avg coverage · worst{" "}
               {row.worst_coverage_pct != null
                 ? `${row.worst_coverage_pct.toFixed(1)}%`
-                : "n/a"}
+                : "-"}
             </div>
             <div className="summary-card__sub">
               {integerFmt.format(row.total_rows)} rows · {row.columns_profiled} cols

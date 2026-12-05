@@ -95,8 +95,8 @@ function DuplicationTableRow({ row }: { row: DuplicationRow }) {
       <td className="num">{integerFmt.format(row.total_rows)}</td>
       <td className="num">{integerFmt.format(row.distinct_keys)}</td>
       <td className="num">{integerFmt.format(row.keys_with_duplicates)}</td>
-      <td className="num">{share != null ? `${share.toFixed(1)}%` : "n/a"}</td>
-      <td className="num">{row.avg_rows_per_key != null ? row.avg_rows_per_key.toFixed(2) : "n/a"}</td>
+      <td className="num">{share != null ? `${share.toFixed(1)}%` : "-"}</td>
+      <td className="num">{row.avg_rows_per_key != null ? row.avg_rows_per_key.toFixed(2) : "-"}</td>
       <td className="num">{integerFmt.format(row.max_rows_per_key)}</td>
     </tr>
   );

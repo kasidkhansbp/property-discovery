@@ -164,11 +164,11 @@ function Hero({ row }: { row: PropertyRow }) {
   // While history loads, the stats show a skeleton; if it failed, a dash (the
   // timeline below shows the error and a Retry).
   const lastSoldValue: number | string = history.isError
-    ? "n/a"
+    ? "-"
     : lastSale
-      ? (lastSale.price ?? "n/a")
+      ? (lastSale.price ?? "-")
       : "No sales";
-  const epcFallback = history.isError ? "n/a" : "No EPC";
+  const epcFallback = history.isError ? "-" : "No EPC";
 
   return (
     <Card className="property-hero" aria-label="Property summary">
@@ -264,7 +264,7 @@ function Provenance({ row }: { row: PropertyRow }) {
               items={fields.map(([label, value]) => ({
                 key: label,
                 label,
-                children: <span style={{ overflowWrap: "anywhere" }}>{value ?? "n/a"}</span>,
+                children: <span style={{ overflowWrap: "anywhere" }}>{value ?? "-"}</span>,
               }))}
             />
           ),

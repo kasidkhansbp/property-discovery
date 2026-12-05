@@ -110,7 +110,7 @@ function QualityRow({ row }: { row: QualityColumnRow }) {
 
 function CoverageCell({ pct }: { pct: number | null }) {
   if (pct == null) {
-    return <span className="coverage-cell__value">n/a</span>;
+    return <span className="coverage-cell__value">-</span>;
   }
   const clamped = Math.max(0, Math.min(100, pct));
   // Red (low) → green (high); hue 0..120 scaled by coverage.

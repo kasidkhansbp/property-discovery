@@ -77,7 +77,7 @@ export function EpcCoverageTable({ rows, sortBy, sortDir, onSort, stale }: EpcCo
               <td>{row.tenure}</td>
               <td>{row.uprn_source}</td>
               <td>{row.constituent_country}</td>
-              <td>{row.postcode_prefix ?? "n/a"}</td>
+              <td>{row.postcode_prefix ?? "-"}</td>
               <td className="num">{integerFmt.format(row.epc_uprns)}</td>
               <td className="num">{integerFmt.format(row.uprns_with_transaction)}</td>
               <td className="num">{integerFmt.format(row.uprns_without_transaction)}</td>

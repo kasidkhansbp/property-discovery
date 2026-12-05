@@ -1,5 +1,5 @@
 // The properties grid (antd Table): one row per UPRN. Address fields are NULL
-// for UPRNs with no EPC certificate (about half of them) and render as "n/a".
+// for UPRNs with no EPC certificate (about half of them) and render as "-".
 //
 // Clicking a row does different things per experience (see useIsDesktop):
 //   desktop - the row expands: underneath, the property's sales and EPC
@@ -32,11 +32,11 @@ const coordFmt = new Intl.NumberFormat("en-GB", {
 });
 
 function dash(value: string | null) {
-  return value && value.length > 0 ? value : "n/a";
+  return value && value.length > 0 ? value : "-";
 }
 
 function coord(value: number | null) {
-  return value == null ? "n/a" : coordFmt.format(value);
+  return value == null ? "-" : coordFmt.format(value);
 }
 
 const DESKTOP_ONLY = ["md" as const];
