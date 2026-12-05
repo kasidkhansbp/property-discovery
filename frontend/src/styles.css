@@ -637,6 +637,77 @@ button:disabled {
   }
 }
 
+/* Results page for non-admins: just the bar, no heading. */
+.search-hero--compact {
+  margin-top: 0;
+}
+
+.search-hero--compact .property-search {
+  margin-top: 0;
+}
+
+/* ---- Search landing (non-admins) ----
+   A search-engine home page: brand, one big box and the example chips,
+   centred a little above the middle of the screen. */
+.search-landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - var(--nav-h) - 120px);
+  min-height: calc(100dvh - var(--nav-h) - 120px);
+  max-width: 640px;
+  margin: 0 auto;
+  padding-bottom: 8vh;
+  text-align: center;
+}
+
+.search-landing__brand {
+  margin-bottom: 16px;
+}
+
+.brand-tile--lg {
+  width: 64px;
+  height: 64px;
+  border-radius: 6px;
+  font-size: 20px;
+}
+
+.search-landing__title.ant-typography {
+  margin: 0 0 6px;
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.search-landing__sub {
+  display: block;
+}
+
+.search-landing .property-search {
+  width: 100%;
+  margin-top: 24px;
+}
+
+/* No sticky bar on the landing page: there is nothing to scroll past. */
+.search-landing .property-search__bar {
+  position: static;
+  margin: 0;
+  padding: 0;
+  background: none;
+}
+
+.search-landing .property-search__examples {
+  justify-content: center;
+  margin-top: 14px;
+}
+
+@media (min-width: 768px) {
+  .search-landing__title.ant-typography {
+    font-size: 40px;
+  }
+}
+
 .property-search {
   margin-top: 16px;
 }
@@ -724,12 +795,6 @@ button:disabled {
 .results__summary {
   display: block;
   margin: 0 0 8px;
-}
-
-.results__back.ant-btn {
-  padding-inline: 4px;
-  margin-bottom: 8px;
-  color: var(--text-2);
 }
 
 .results__more {

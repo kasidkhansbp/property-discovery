@@ -49,13 +49,13 @@ const queryClient: QueryClient = new QueryClient({
   },
 });
 
-// `prefixes` decides which tab is highlighted: a property screen belongs to
-// the Properties tab. `admin` tabs are hidden from everyone else (and the
-// gateway refuses their API calls too).
+// `prefixes` decides which tab is highlighted. `admin` tabs are hidden from
+// everyone else (and the gateway refuses their API calls too). Property search
+// has no tab: it is the home page, reached from the brand link.
 const VIEWS = [
   { to: "/coverage", label: "UPRN Coverage", prefixes: ["/coverage"], admin: true },
   { to: "/quality", label: "Data Quality", prefixes: ["/quality"], admin: true },
-  { to: "/properties", label: "Properties", prefixes: ["/properties", "/property/"], admin: false },
+  { to: "/properties", label: "Properties", prefixes: ["/properties"], admin: true },
   { to: "/approvals", label: "Approvals", prefixes: ["/approvals"], admin: true },
 ];
 
@@ -135,40 +135,61 @@ function AppShell() {
   );
 }
 
-/** Admin-only screens: anyone else is sent to Properties. */
+/** Admin-only screens: anyone else is sent to the home (search) page. */
 function AdminOnly({ children }: { children: ReactNode }) {
   const me = useMe().data;
-  return me?.role === "admin" ? <>{children}</> : <Navigate to="/properties" replace />;
+  return me?.role === "admin" ? <>{children}</> : <Navigate to="/" replace />;
 }
 
-/** Where "/" (and unknown paths) lead: admins to Coverage, everyone else to Properties. */
-function Home() {
-  const me = useMe().data;
-  return <Navigate to={me?.role === "admin" ? "/coverage" : "/properties"} replace />;
+/**
+ * /properties is the admin-only table. An old /properties?q=... search link
+ * goes to the search page instead (for everyone), keeping the query.
+ */
+function PropertiesGate() {
+  const { search } = useLocation();
+  if (new URLSearchParams(search).has("q")) {
+    return <Navigate to={{ pathname: "/", search }} replace />;
+  }
+  return (
+    <AdminOnly>
+      <Outlet />
+    </AdminOnly>
+  );
 }
 
 const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { index: true, element: <Home /> },
+      // Home is property search, for everyone. Lazy: the Properties screens
+      // (and Ant Design with them) load on first visit. The router waits for
+      // the chunk before rendering, so there's no flash, and Back still
+      // restores scroll (the chunk is cached by then).
+      {
+        index: true,
+        lazy: () => import("./pages/propertiesRoutes").then((m) => ({ Component: m.SearchRoute })),
+      },
       { path: "coverage", element: <AdminOnly><CoverageDashboard /></AdminOnly> },
       { path: "quality", element: <AdminOnly><QualityDashboard /></AdminOnly> },
-      { path: "approvals", element: <AdminOnly><ApprovalsPage /></AdminOnly> },
-      // Lazy: the Properties screens (and Ant Design with them) load on first
-      // visit. The router waits for the chunk before rendering, so there's no
-      // flash, and Back still restores scroll (the chunk is cached by then).
       {
         path: "properties",
-        lazy: () => import("./pages/propertiesRoutes").then((m) => ({ Component: m.PropertiesRoute })),
+        element: <PropertiesGate />,
+        children: [
+          {
+            index: true,
+            lazy: () =>
+              import("./pages/propertiesRoutes").then((m) => ({ Component: m.PropertiesTableRoute })),
+          },
+        ],
       },
+      { path: "approvals", element: <AdminOnly><ApprovalsPage /></AdminOnly> },
       {
         path: "property/:uprn",
         lazy: () => import("./pages/propertiesRoutes").then((m) => ({ Component: m.PropertyRoute })),
       },
-      // Sign-out lands here; once signed in again, it forwards to the home tab.
-      { path: "login", element: <Home /> },
-      { path: "*", element: <Home /> },
+      // Sign-out lands here; once signed in again, it forwards to home.
+      { path: "login", element: <Navigate to="/" replace /> },
+      { path: "*", element: <Navigate to="/" replace /> },
     ],
   },
 ]);

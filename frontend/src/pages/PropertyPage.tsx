@@ -74,7 +74,7 @@ export function PropertyPage() {
     // or a fresh tab: there is nothing to go back to, so go to search.
     const idx = (window.history.state as { idx?: number } | null)?.idx ?? 0;
     if (idx > 0) navigate(-1);
-    else navigate("/properties");
+    else navigate("/");
   }
 
   return (
@@ -320,7 +320,7 @@ function NotFound({ text }: { text: string }) {
         title="Property not found"
         subTitle={text}
         extra={
-          <Link to="/properties">
+          <Link to="/">
             <Button type="primary">Search properties</Button>
           </Link>
         }

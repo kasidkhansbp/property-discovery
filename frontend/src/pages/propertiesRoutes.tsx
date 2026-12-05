@@ -1,15 +1,23 @@
 // The Properties screens as lazy route modules (see App.tsx). Everything they
 // import, Ant Design included, lands in a separate chunk that loads on first
-// visit to the Properties tab, so the other tabs don't download antd.
+// visit to the home (search) page, so the admin tabs don't download antd.
 
 import { AntdTheme } from "../AntdTheme";
-import { PropertiesDashboard } from "./PropertiesDashboard";
+import { PropertiesTablePage, SearchHome } from "./PropertiesDashboard";
 import { PropertyPage } from "./PropertyPage";
 
-export function PropertiesRoute() {
+export function SearchRoute() {
   return (
     <AntdTheme>
-      <PropertiesDashboard />
+      <SearchHome />
+    </AntdTheme>
+  );
+}
+
+export function PropertiesTableRoute() {
+  return (
+    <AntdTheme>
+      <PropertiesTablePage />
     </AntdTheme>
   );
 }

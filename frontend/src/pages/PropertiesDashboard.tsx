@@ -1,20 +1,21 @@
-// The properties screen: a search box on top, and below it either the search
-// results (while a query is submitted) or the full `properties` table (one row
-// per UPRN), 50 rows a page. Built from Ant Design components.
+// The two Properties screens, built from Ant Design components.
 //
-// Table paging is keyset: `cursors` is the list of cursors visited so far
-// (null = first page) and the current page uses the last one. Next pushes the
-// page's next_after_uprn, Prev pops, First resets; so every page, however
-// deep, is one fast index seek, and going back is served from cache. The
-// cursors live above the router (useBrowseCursors), so they survive a search
-// and a visit to a property: coming back returns to the same table page.
+// SearchHome (the home page, "/", for everyone) is a search-engine layout: a
+// centred search page with the brand and one big box, and once a query is
+// submitted, the bar on top with the results below. The submitted search
+// lives in the URL (?q=...&more=1), so Back from a property screen returns to
+// the same results, and a search can be shared.
 //
-// The submitted search lives in the URL (?q=...&more=1), so Back from a
-// property screen returns to the same results, and a search can be shared.
+// PropertiesTablePage (the admin-only Properties tab) is the full
+// `properties` table (one row per UPRN), 50 rows a page. Paging is keyset:
+// `cursors` is the list of cursors visited so far (null = first page) and the
+// current page uses the last one. Next pushes the page's next_after_uprn, Prev
+// pops, First resets; so every page, however deep, is one fast index seek, and
+// going back is served from cache. The cursors live above the router
+// (useBrowseCursors), so they survive a visit to a property: coming back
+// returns to the same table page.
 
-import { ArrowLeftOutlined } from "@ant-design/icons";
 import { Alert, Button, Skeleton, Typography } from "antd";
-import { type ReactNode } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import { ApiError } from "../api/client";
@@ -36,7 +37,7 @@ function describe(err: unknown) {
   return err instanceof ApiError ? `${err.message} (HTTP ${err.status})` : String(err);
 }
 
-export function PropertiesDashboard() {
+export function SearchHome() {
   const [params, setParams] = useSearchParams();
   const searchQuery = params.get("q")?.trim() ?? "";
   const searchLimit = params.get("more") === "1" ? SEARCH_MAX_LIMIT : SEARCH_PAGE_SIZE;
@@ -53,57 +54,43 @@ export function PropertiesDashboard() {
     setParams({ q: searchQuery, more: "1" }, { replace: true });
   }
 
+  const bar = (
+    <PropertySearchBar value={searchQuery} onSearch={runSearch} busy={search.isFetching} />
+  );
+
+  if (!searching) {
+    // Search-engine home: the brand, one big box, nothing else on the page.
+    return (
+      <div className="dashboard">
+        <section className="search-landing" aria-labelledby="search-landing-title">
+          <div className="search-landing__brand" aria-hidden="true">
+            <span className="brand-tile brand-tile--lg">BYB</span>
+          </div>
+          <Title level={1} id="search-landing-title" className="search-landing__title">
+            Before You Buy
+          </Title>
+          <Text type="secondary" className="search-landing__sub">
+            Search any home by address, postcode or UPRN
+          </Text>
+          {bar}
+        </section>
+      </div>
+    );
+  }
+
+  // Results page: just the bar on top, like a search engine. Clearing the box
+  // (its ×) or Back returns to the search page.
   return (
     <div className="dashboard">
-      {/* Search is the hero: the brand-blue Search button is the first thing
-          you see, and on phones the bar stays under the nav as you scroll. */}
-      <section className="search-hero" aria-labelledby="search-hero-title">
-        <div className="eyebrow">Properties</div>
-        <Title level={2} id="search-hero-title" className="search-hero__title">
-          Find a property
-        </Title>
-        <Text type="secondary" className="search-hero__sub">
-          Every UPRN with its OS location, latest EPC address, sales and energy history
-        </Text>
-        <PropertySearchBar value={searchQuery} onSearch={runSearch} busy={search.isFetching} />
+      <section className="search-hero search-hero--compact" aria-label="Search properties">
+        {bar}
       </section>
-
-      {searching ? (
-        <SearchSection
-          search={search}
-          canShowMore={searchLimit < SEARCH_MAX_LIMIT}
-          onShowMore={showMore}
-          onClear={() => runSearch("")}
-        />
-      ) : (
-        <AllProperties />
-      )}
+      <SearchBody
+        search={search}
+        canShowMore={searchLimit < SEARCH_MAX_LIMIT}
+        onShowMore={showMore}
+      />
     </div>
-  );
-}
-
-function SearchSection({
-  search,
-  canShowMore,
-  onShowMore,
-  onClear,
-}: {
-  search: ReturnType<typeof usePropertySearch>;
-  canShowMore: boolean;
-  onShowMore: () => void;
-  onClear: () => void;
-}) {
-  const back = (
-    <Button type="text" icon={<ArrowLeftOutlined />} onClick={onClear} className="results__back">
-      Back to all properties
-    </Button>
-  );
-
-  return (
-    <>
-      {back}
-      <SearchBody search={search} canShowMore={canShowMore} onShowMore={onShowMore} back={back} />
-    </>
   );
 }
 
@@ -111,12 +98,10 @@ function SearchBody({
   search,
   canShowMore,
   onShowMore,
-  back,
 }: {
   search: ReturnType<typeof usePropertySearch>;
   canShowMore: boolean;
   onShowMore: () => void;
-  back: ReactNode;
 }) {
   if (search.isError) {
     const err = search.error;
@@ -153,19 +138,15 @@ function SearchBody({
   }
 
   return (
-    <>
-      <PropertySearchResults
-        result={search.data}
-        stale={search.isPlaceholderData || search.isFetching}
-        onShowMore={canShowMore ? onShowMore : undefined}
-      />
-      {/* Repeat the top link after a long list, so it's in reach at the end. */}
-      {search.data.items.length > 5 && back}
-    </>
+    <PropertySearchResults
+      result={search.data}
+      stale={search.isPlaceholderData || search.isFetching}
+      onShowMore={canShowMore ? onShowMore : undefined}
+    />
   );
 }
 
-function AllProperties() {
+export function PropertiesTablePage() {
   const [cursors, setCursors] = useBrowseCursors();
   const page = cursors.length - 1;
   const properties = usePropertiesPage(cursors[page]);
@@ -188,10 +169,17 @@ function AllProperties() {
   }
 
   return (
-    <>
-      <Text className="results__summary eyebrow">
-        All properties · ordered by UPRN
-      </Text>
+    <div className="dashboard">
+      <section className="search-hero" aria-labelledby="properties-title">
+        <div className="eyebrow">Properties</div>
+        <Title level={2} id="properties-title" className="search-hero__title">
+          All properties
+        </Title>
+        <Text type="secondary" className="search-hero__sub">
+          Every UPRN with its OS location, latest EPC address, sales and energy history,
+          ordered by UPRN
+        </Text>
+      </section>
 
       {properties.isError && (
         <Alert
@@ -228,6 +216,6 @@ function AllProperties() {
           </>
         )
       )}
-    </>
+    </div>
   );
 }
