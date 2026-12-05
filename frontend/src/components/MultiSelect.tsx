@@ -1,5 +1,5 @@
 // A small checkbox dropdown: a button showing the selection count, opening a
-// scrollable, searchable list of options. No dependency — the four filter
+// scrollable, searchable list of options. No dependency; the four filter
 // dropdowns in FilterBar each render one of these.
 
 import { useEffect, useMemo, useRef, useState } from "react";

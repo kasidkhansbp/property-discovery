@@ -5,7 +5,7 @@
 
 import { apiGet } from "./client";
 
-// The five dimensions that can be filtered on — property type plus the four
+// The five dimensions that can be filtered on; property type plus the four
 // address components, exactly the mart's grouping columns
 // (query.py:FILTER_COLUMNS / MART_GROUP_COLUMNS).
 export const FILTER_COLUMNS = [

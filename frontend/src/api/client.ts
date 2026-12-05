@@ -1,6 +1,6 @@
 // Thin fetch wrapper for the gateway. One place that knows the base URL, turns
 // non-2xx responses into a typed error (surfacing FastAPI's `detail`), and
-// parses JSON — every endpoint module builds on this.
+// parses JSON; every endpoint module builds on this.
 //
 // Every call sends the session cookie (`credentials: "include"`): the gateway
 // is on another origin (api.lookbyb.co.uk; localhost:8000 in development) and

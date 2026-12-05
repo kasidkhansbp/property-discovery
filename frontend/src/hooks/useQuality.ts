@@ -1,5 +1,5 @@
 // Data hooks over the data-quality API. The quality tables are tiny (one row per
-// source column, rebuilt monthly), so there's no paging or prefetch here — just
+// source column, rebuilt monthly), so there's no paging or prefetch here; just
 // a cached fetch per table plus the cross-table summary.
 
 import { useQuery } from "@tanstack/react-query";

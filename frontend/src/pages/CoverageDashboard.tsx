@@ -1,10 +1,10 @@
 // The UPRN Coverage tab. Two views, switched at the top and kept in the URL
 // (?view=epc) so a link opens the right one:
 //
-//   * Sales → UPRN (default) — headline cards by property type, then filters +
+//   * Sales → UPRN (default): headline cards by property type, then filters +
 //     sortable 100-row table + pagination over mart_uprn_coverage_metrics: of the
 //     Land Registry sales, how many found a UPRN.
-//   * EPC UPRN → sales — EpcCoverageView, over mart_epc_uprn_coverage: of the EPC
+//   * EPC UPRN → sales: EpcCoverageView, over mart_epc_uprn_coverage: of the EPC
 //     UPRNs, how many have a sale, by property type.
 //
 // SalesCoverageView holds its query state (filters, sort, page) and wires it to

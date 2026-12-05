@@ -2,7 +2,7 @@
 
 import type { PropertyRow } from "./api/properties";
 
-export const DEFAULT_TITLE = "Property Discovery";
+export const DEFAULT_TITLE = "Before You Buy";
 
 export function propertyPath(uprn: number) {
   return `/property/${uprn}`;

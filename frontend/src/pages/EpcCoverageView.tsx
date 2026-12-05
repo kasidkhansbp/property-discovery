@@ -1,6 +1,6 @@
 // The "EPC UPRN → sales" view of the UPRN Coverage tab, over mart_epc_uprn_coverage:
 // of the UPRNs on EPC certificates, how many are linked to at least one Land
-// Registry sale — headline split by property type, then a filterable table of
+// Registry sale; headline split by property type, then a filterable table of
 // the finer groups, biggest gaps first. The mart is rebuilt monthly; the header
 // shows which snapshot is on screen.
 
@@ -95,7 +95,7 @@ export function EpcCoverageView() {
 
       {neverBuilt ? (
         <div className="banner">
-          No data yet — the monthly <code>mart_epc_uprn_coverage</code> build hasn’t run.
+          No data yet: the monthly <code>mart_epc_uprn_coverage</code> build hasn’t run.
         </div>
       ) : (
         <>

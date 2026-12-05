@@ -4,7 +4,7 @@
 //
 // Table paging is keyset: `cursors` is the list of cursors visited so far
 // (null = first page) and the current page uses the last one. Next pushes the
-// page's next_after_uprn, Prev pops, First resets — so every page, however
+// page's next_after_uprn, Prev pops, First resets; so every page, however
 // deep, is one fast index seek, and going back is served from cache. The
 // cursors live above the router (useBrowseCursors), so they survive a search
 // and a visit to a property: coming back returns to the same table page.

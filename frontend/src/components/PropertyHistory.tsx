@@ -151,7 +151,7 @@ const TABLE_COLUMNS: ColumnsType<HistoryEvent> = [
     render: (_, e) =>
       e.kind === "sale" ? (
         <Text strong className="nowrap">
-          {e.price != null ? priceFmt.format(e.price) : "—"}
+          {e.price != null ? priceFmt.format(e.price) : "n/a"}
         </Text>
       ) : (
         <Flex vertical align="flex-end">
@@ -167,7 +167,7 @@ const TABLE_COLUMNS: ColumnsType<HistoryEvent> = [
     key: "details",
     render: (_, e) => (
       <>
-        <div>{(e.kind === "sale" ? saleDetails(e) : epcDetails(e)) || "—"}</div>
+        <div>{(e.kind === "sale" ? saleDetails(e) : epcDetails(e)) || "n/a"}</div>
         <Text type="secondary" style={{ fontSize: 12 }}>
           {e.kind === "sale" ? saleAddress(e) : epcAddress(e)}
         </Text>

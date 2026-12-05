@@ -27,7 +27,7 @@ const NUMERIC_COLUMNS = new Set<SortColumn>([
 const integerFmt = new Intl.NumberFormat("en-GB");
 
 function dash(value: string | null) {
-  return value && value.length > 0 ? value : "—";
+  return value && value.length > 0 ? value : "n/a";
 }
 
 export function CoverageTable({ rows, sortBy, sortDir, onSort, stale }: CoverageTableProps) {

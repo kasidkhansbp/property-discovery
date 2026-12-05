@@ -1,5 +1,5 @@
 // Headline cards for the EPC UPRN -> sales view: one per property type plus a
-// total — the share of each type's EPC UPRNs that have at least one linked sale.
+// total; the share of each type's EPC UPRNs that have at least one linked sale.
 // A thin adapter over the shared CoverageCards.
 
 import type { EpcSummaryRow } from "../api/epcCoverage";

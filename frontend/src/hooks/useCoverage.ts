@@ -25,7 +25,7 @@ import {
   type SortDir,
 } from "../api/coverage";
 
-// One page is 100 rows — the gateway's DEFAULT_LIMIT (query.py).
+// One page is 100 rows; the gateway's DEFAULT_LIMIT (query.py).
 export const PAGE_SIZE = 100;
 
 // How many pages ahead to prefetch. The brief asked for 3-5; 4 is the middle.
@@ -38,7 +38,7 @@ const STALE_TIME_MS = 5 * 60 * 1000;
 /**
  * React Query key for one page. Pages differ only by `offset`, so prefetched and
  * navigated-to pages share a key and are served from cache without a second call.
- * Filters go in as a value (not stringified) — React Query hashes it stably.
+ * Filters go in as a value (not stringified); React Query hashes it stably.
  */
 function coverageKey(query: CoverageQuery) {
   return [

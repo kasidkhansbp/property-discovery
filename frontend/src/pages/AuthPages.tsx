@@ -1,6 +1,6 @@
 // The two screens a visitor sees before they're let in:
-//   SignInPage  — signed out: "Continue with Google" (signing in also requests access)
-//   PendingPage — signed in but not approved yet (also shown to rejected/revoked
+//   SignInPage:  signed out: "Continue with Google" (signing in also requests access)
+//   PendingPage: signed in but not approved yet (also shown to rejected/revoked
 //                 users, who are never told otherwise)
 
 import { useState } from "react";
@@ -17,10 +17,13 @@ function AuthCard({ children }: { children: React.ReactNode }) {
       <div className="auth__card">
         <div className="auth__brand">
           <span className="brand-tile" aria-hidden="true">
-            PD
+            BYB
           </span>
-          <span>Property Discovery</span>
+          <span className="auth__wordmark">Before You Buy</span>
         </div>
+        <p className="auth__tagline">
+          Know a home's history before you buy.
+        </p>
         {children}
       </div>
     </main>
@@ -53,8 +56,7 @@ export function SignInPage() {
     <AuthCard>
       <h1 className="auth__title">Sign in</h1>
       <p className="auth__text">
-        Property Discovery is invite-only. Continue with Google to sign in, or to
-        request access if you're new.
+        Invite-only for now. Continue with Google to sign in or request access.
       </p>
       <GoogleSignInButton onCredential={onCredential} />
       {busy && <p className="auth__hint">Signing you in…</p>}

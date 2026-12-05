@@ -2,7 +2,7 @@
 //
 // Google renders the button and runs the popup; on success it hands us an ID
 // token (`credential`), which we post to the gateway. The gateway checks it and
-// sets our session cookie, so no redirect URI is needed — only this site's
+// sets our session cookie, so no redirect URI is needed; only this site's
 // origin listed under "Authorised JavaScript origins" in Google Cloud Console.
 
 import { useEffect, useRef, useState } from "react";

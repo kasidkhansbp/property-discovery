@@ -1,7 +1,7 @@
 // The data-quality screen: a summary strip across all four profiled tables,
 // then each table's per-column coverage grid. A single toggle hides fully
 // covered columns so the problem columns stand out. The quality tables are
-// small, so everything loads at once — no filters or paging needed.
+// small, so everything loads at once; no filters or paging needed.
 
 import { useState } from "react";
 
@@ -23,8 +23,8 @@ export function QualityDashboard() {
         <div>
           <h1>Data Quality</h1>
           <p className="dashboard__subtitle">
-            Per-column coverage for every served table — how much of each column
-            is actually populated — plus cross-table key duplication &amp; fan-out
+            Per-column coverage for every served table (how much of each column
+            is actually populated), plus cross-table key duplication &amp; fan-out
           </p>
         </div>
         <label className="toggle">
@@ -81,13 +81,13 @@ function SummaryStrip({ rows }: { rows: QualitySummaryRow[] }) {
             <div className="summary-card__value" style={{ color: `hsl(${hue} 65% 42%)` }}>
               {row.average_coverage_pct != null
                 ? `${row.average_coverage_pct.toFixed(1)}%`
-                : "—"}
+                : "n/a"}
             </div>
             <div className="summary-card__sub">
               avg coverage · worst{" "}
               {row.worst_coverage_pct != null
                 ? `${row.worst_coverage_pct.toFixed(1)}%`
-                : "—"}
+                : "n/a"}
             </div>
             <div className="summary-card__sub">
               {integerFmt.format(row.total_rows)} rows · {row.columns_profiled} cols

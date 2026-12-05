@@ -1,6 +1,6 @@
 // Data hook over GET /properties. A page is identified by its cursor (the uprn
 // it starts after; null = first page). Once a page arrives we know the next
-// page's cursor, so we prefetch it — pressing Next is then served from cache.
+// page's cursor, so we prefetch it; pressing Next is then served from cache.
 
 import { useEffect } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";

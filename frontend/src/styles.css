@@ -28,7 +28,7 @@
   --radius-md: 8px;
   --shadow: 0 1px 2px #1312180a, 0 4px 12px #1312180f; /* shadow-1 */
   --shadow-2: 0 8px 32px #1312181f, 0 2px 6px #1312180d;
-  --font: Arial, Helvetica, sans-serif;
+  --font: "Inter", Arial, Helvetica, sans-serif;
   --font-mono: "Courier New", Courier, ui-monospace, SFMono-Regular, monospace;
   --nav-h: 56px;
   color-scheme: light;
@@ -90,15 +90,24 @@ button:disabled {
   gap: 12px;
   flex: none;
   text-decoration: none;
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--text);
   white-space: nowrap;
 }
 
+/* The wordmark is ink: the tile is the one blue mark, so the name beside it
+   stays neutral and blue keeps meaning "brand or action". */
 .appnav__wordmark {
   display: none;
+  color: var(--text);
+}
+
+.auth__wordmark {
+  color: var(--text);
+  font-size: 17px;
+  letter-spacing: -0.02em;
 }
 
 /* Brand colour: a solid brand-blue tile, like TPMguild's "indigo" logo tile. */
@@ -106,12 +115,12 @@ button:disabled {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
+  width: 32px;
+  height: 32px;
   border-radius: 3px;
   background: var(--accent);
   color: var(--bg);
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: -0.02em;
 }
@@ -1077,6 +1086,12 @@ button.epc-card:hover {
   gap: 10px;
   font-size: 16px;
   font-weight: 600;
+}
+
+.auth__tagline {
+  margin: -4px 0 0;
+  color: var(--muted);
+  font-size: 13px;
 }
 
 .auth__title {

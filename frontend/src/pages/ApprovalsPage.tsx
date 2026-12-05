@@ -1,6 +1,6 @@
 // Approvals (admin only): everyone who has signed in, with Approve / Reject /
 // Revoke. Pending requests come first. A change takes effect on that user's
-// very next request — the gateway checks status on every call.
+// very next request; the gateway checks status on every call.
 
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -48,7 +48,7 @@ const dateFmt = new Intl.DateTimeFormat("en-GB", {
 });
 
 function fmt(ts: string | null) {
-  return ts ? dateFmt.format(new Date(ts)) : "—";
+  return ts ? dateFmt.format(new Date(ts)) : "n/a";
 }
 
 export function ApprovalsPage() {

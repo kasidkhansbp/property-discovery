@@ -77,7 +77,7 @@ const TPM_THEME: ThemeConfig = {
     borderRadiusLG: 4,
     borderRadiusXS: 2,
 
-    fontFamily: "Arial, Helvetica, sans-serif",
+    fontFamily: '"Inter", Arial, Helvetica, sans-serif',
     fontFamilyCode: '"Courier New", Courier, ui-monospace, SFMono-Regular, monospace',
 
     boxShadow: "0 8px 32px #1312181f, 0 2px 6px #1312180d",

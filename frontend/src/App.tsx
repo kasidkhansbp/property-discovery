@@ -71,7 +71,7 @@ function Layout() {
     return (
       <main className="auth">
         <div className="banner banner--error" role="alert">
-          <strong>Couldn’t reach Property Discovery.</strong>
+          <strong>Couldn’t reach Before You Buy.</strong>
           <button type="button" onClick={() => me.refetch()}>
             Retry
           </button>
@@ -98,11 +98,11 @@ function AppShell() {
         <div className="appnav__inner">
           {/* The brand: a solid brand-blue tile (TPMguild's "indigo" logo
               tile) plus the wordmark, which waits for room on phones. */}
-          <Link to="/" className="appnav__brand" aria-label="Property Discovery home">
+          <Link to="/" className="appnav__brand" aria-label="Before You Buy home">
             <span className="brand-tile" aria-hidden="true">
-              PD
+              BYB
             </span>
-            <span className="appnav__wordmark">Property Discovery</span>
+            <span className="appnav__wordmark">Before You Buy</span>
           </Link>
           <div className="appnav__tabs">
             {VIEWS.filter((v) => isAdmin || !v.admin).map((v) => {
