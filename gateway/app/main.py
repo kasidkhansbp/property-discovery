@@ -38,7 +38,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Property Discovery — Coverage & Data-Quality API",
+    title="Property Discovery: Coverage & Data-Quality API",
     description=(
         "Read-only access to the serving database. `/coverage-metrics` exposes "
         "mart_uprn_coverage_metrics (UPRN match coverage pre-aggregated per "
