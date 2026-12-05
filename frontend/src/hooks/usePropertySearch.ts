@@ -13,13 +13,21 @@ export const SEARCH_MAX_LIMIT = 100;
 
 const STALE_TIME_MS = 5 * 60 * 1000;
 
+/** Shared with the "I'm Feeling Lucky" fetch, so it fills the same cache entry. */
+export function propertySearchQuery(q: string, limit: number) {
+  const query = q.trim();
+  return {
+    queryKey: ["property-search", query, limit] as const,
+    queryFn: ({ signal }: { signal?: AbortSignal }) => fetchPropertySearch(query, limit, signal),
+    staleTime: STALE_TIME_MS,
+  };
+}
+
 export function usePropertySearch(q: string, limit: number) {
   const query = q.trim();
   return useQuery({
-    queryKey: ["property-search", query, limit] as const,
-    queryFn: ({ signal }) => fetchPropertySearch(query, limit, signal),
+    ...propertySearchQuery(query, limit),
     enabled: query.length > 0,
-    staleTime: STALE_TIME_MS,
     // "Show more" keeps the current results on screen while the longer list loads.
     placeholderData: keepPreviousData,
     retry: (failures, error) =>

@@ -17,6 +17,7 @@ import {
 
 import { ApiError } from "./api/client";
 import { BrowseCursorsProvider } from "./hooks/useBrowseCursors";
+import { HouseAnimation } from "./components/HouseAnimation";
 import { ME_KEY, useMe } from "./hooks/useMe";
 import { ApprovalsPage, Avatar } from "./pages/ApprovalsPage";
 import { PendingPage, SignInPage, SignOutButton } from "./pages/AuthPages";
@@ -96,13 +97,13 @@ function AppShell() {
     <div className={`app${detail ? " app--detail" : ""}`}>
       <nav className="appnav">
         <div className="appnav__inner">
-          {/* The brand: a solid brand-blue tile (TPMguild's "indigo" logo
-              tile) plus the wordmark, which waits for room on phones. */}
-          <Link to="/" className="appnav__brand" aria-label="Before You Buy home">
-            <span className="brand-tile" aria-hidden="true">
-              BYB
+          {/* The brand: the small animated house (HouseAnimation.tsx) and a
+              bold lowercase "lookbyb" wordmark, both in brand blue. */}
+          <Link to="/" className="appnav__brand" aria-label="lookbyb home">
+            <HouseAnimation width={32} className="house--nav" />
+            <span className="appnav__wordmark" aria-hidden="true">
+              lookbyb
             </span>
-            <span className="appnav__wordmark">Before You Buy</span>
           </Link>
           <div className="appnav__tabs">
             {VIEWS.filter((v) => isAdmin || !v.admin).map((v) => {

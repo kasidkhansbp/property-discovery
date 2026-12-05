@@ -15,21 +15,26 @@
 // (useBrowseCursors), so they survive a visit to a property: coming back
 // returns to the same table page.
 
+import { useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Skeleton, Typography } from "antd";
-import { useSearchParams } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { ApiError } from "../api/client";
 import { CursorPagination } from "../components/CursorPagination";
+import { HouseAnimation } from "../components/HouseAnimation";
 import { PropertiesTable } from "../components/PropertiesTable";
-import { PropertySearchBar } from "../components/PropertySearchBar";
+import { EXAMPLES, PropertySearchBar } from "../components/PropertySearchBar";
 import { PropertySearchResults } from "../components/PropertySearchResults";
 import { useBrowseCursors } from "../hooks/useBrowseCursors";
 import { PROPERTIES_PAGE_SIZE, usePropertiesPage } from "../hooks/useProperties";
 import {
+  propertySearchQuery,
   SEARCH_MAX_LIMIT,
   SEARCH_PAGE_SIZE,
   usePropertySearch,
 } from "../hooks/usePropertySearch";
+import { propertyLinkState, propertyPath } from "../routes";
 
 const { Text, Title } = Typography;
 
@@ -43,10 +48,34 @@ export function SearchHome() {
   const searchLimit = params.get("more") === "1" ? SEARCH_MAX_LIMIT : SEARCH_PAGE_SIZE;
   const search = usePropertySearch(searchQuery, searchLimit);
   const searching = searchQuery.length > 0;
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const [lucky, setLucky] = useState(false);
 
   function runSearch(q: string) {
     // A new search is a new history entry, so Back returns to what was before.
     setParams(q ? { q } : {});
+  }
+
+  // I'm Feeling Lucky: search, then open the top match's property screen
+  // directly. An empty box tries a random example. No match, or a query the
+  // gateway can't use, falls back to the normal results page, which explains.
+  async function feelingLucky(q: string) {
+    const query = q || EXAMPLES[Math.floor(Math.random() * EXAMPLES.length)];
+    setLucky(true);
+    try {
+      const result = await queryClient.fetchQuery(propertySearchQuery(query, SEARCH_PAGE_SIZE));
+      const top = result.items[0];
+      if (top) {
+        navigate(propertyPath(top.uprn), { state: propertyLinkState(top) });
+        return;
+      }
+    } catch {
+      /* the results page shows the error */
+    } finally {
+      setLucky(false);
+    }
+    runSearch(query);
   }
 
   function showMore() {
@@ -55,7 +84,14 @@ export function SearchHome() {
   }
 
   const bar = (
-    <PropertySearchBar value={searchQuery} onSearch={runSearch} busy={search.isFetching} />
+    <PropertySearchBar
+      value={searchQuery}
+      onSearch={runSearch}
+      busy={search.isFetching}
+      layout={searching ? "compact" : "landing"}
+      onLucky={feelingLucky}
+      luckyBusy={lucky}
+    />
   );
 
   if (!searching) {
@@ -64,10 +100,14 @@ export function SearchHome() {
       <div className="dashboard">
         <section className="search-landing" aria-labelledby="search-landing-title">
           <div className="search-landing__brand" aria-hidden="true">
-            <span className="brand-tile brand-tile--lg">BYB</span>
+            <HouseAnimation />
           </div>
           <Title level={1} id="search-landing-title" className="search-landing__title">
-            Before You Buy
+            {/* Words rise in one by one; "Buy" then turns blue and gets an
+                underline sweep (see styles.css). */}
+            <span className="landing-word">Before</span>{" "}
+            <span className="landing-word">You</span>{" "}
+            <span className="landing-word landing-word--key">Buy</span>
           </Title>
           <Text type="secondary" className="search-landing__sub">
             Search any home by address, postcode or UPRN
