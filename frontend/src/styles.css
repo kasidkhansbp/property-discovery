@@ -1041,3 +1041,218 @@ button.epc-card:hover {
   color: var(--muted);
   padding: 24px 12px;
 }
+
+/* ---- Sign-in, "being reviewed", user menu ---------------------------------- */
+
+.auth-loading {
+  min-height: 100vh;
+}
+
+.auth {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+}
+
+.auth__card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow);
+  padding: 32px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 14px;
+}
+
+.auth__brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.auth__title {
+  margin: 8px 0 0;
+  font-size: 22px;
+  letter-spacing: -0.01em;
+}
+
+.auth__text {
+  margin: 0;
+  color: var(--muted);
+}
+
+.auth__hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.auth__error,
+.gsi__error {
+  margin: 0;
+  color: var(--danger);
+  font-size: 13px;
+}
+
+.gsi {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px; /* Google's button, before it has loaded */
+}
+
+.auth__signout,
+.appnav__signout {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  color: var(--text-2);
+  padding: 6px 12px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.auth__signout:hover,
+.appnav__signout:hover {
+  border-color: var(--muted);
+  color: var(--text);
+}
+
+.appnav__user {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+  vertical-align: middle;
+}
+
+.avatar--initial {
+  background: var(--accent-weak);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---- Approvals ------------------------------------------------------------- */
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 16px 0;
+}
+
+.segmented__item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--text-2);
+  padding: 5px 12px;
+  font-size: 13px;
+}
+
+.segmented__item--active {
+  border-color: var(--text);
+  color: var(--text);
+  font-weight: 600;
+}
+
+.segmented__count {
+  color: var(--faint);
+  font-variant-numeric: tabular-nums;
+}
+
+.user-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-cell__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.user-cell__email {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.status-chip {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 1px 9px;
+  font-size: 11px;
+  font-weight: 500;
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+
+.status-chip--pending {
+  background: var(--warn-weak);
+  color: var(--warn);
+}
+
+.status-chip--approved {
+  background: var(--success-weak);
+  color: var(--success);
+}
+
+.status-chip--rejected,
+.status-chip--revoked {
+  background: var(--danger-weak);
+  color: var(--danger);
+}
+
+.users-table__actions {
+  text-align: right !important;
+}
+
+.action-btn {
+  margin-left: 6px;
+  border-radius: var(--radius);
+  padding: 5px 12px;
+  font-size: 13px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+}
+
+.action-btn--approve {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.action-btn--approve:not(:disabled):hover {
+  background: var(--accent-hover);
+}
+
+.action-btn--reject:not(:disabled):hover,
+.action-btn--revoke:not(:disabled):hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}

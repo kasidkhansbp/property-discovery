@@ -1,4 +1,10 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+} from "@tanstack/react-query";
+import type { ReactNode } from "react";
 import {
   createBrowserRouter,
   Link,
@@ -9,32 +15,79 @@ import {
   useLocation,
 } from "react-router-dom";
 
+import { ApiError } from "./api/client";
 import { BrowseCursorsProvider } from "./hooks/useBrowseCursors";
+import { ME_KEY, useMe } from "./hooks/useMe";
+import { ApprovalsPage, Avatar } from "./pages/ApprovalsPage";
+import { PendingPage, SignInPage, SignOutButton } from "./pages/AuthPages";
 import { CoverageDashboard } from "./pages/CoverageDashboard";
 import { QualityDashboard } from "./pages/QualityDashboard";
 
 // One client for the app. Defaults suit a read-only dashboard: don't refetch on
 // window focus (the data changes on a pipeline cadence, not per click), and give
-// a failed request a single retry.
-const queryClient = new QueryClient({
+// a failed request a single retry (but never an auth failure).
+//
+// Any 401 means the session has gone (expired, or signed out in another tab),
+// and a 403 can mean access was just revoked: re-ask /auth/me, and the gate in
+// Layout switches to the sign-in or "being reviewed" screen.
+function onAuthError(error: unknown) {
+  if (error instanceof ApiError && (error.status === 401 || error.status === 403)) {
+    void queryClient.invalidateQueries({ queryKey: ME_KEY });
+  }
+}
+
+const queryClient: QueryClient = new QueryClient({
+  queryCache: new QueryCache({ onError: onAuthError }),
+  mutationCache: new MutationCache({ onError: onAuthError }),
   defaultOptions: {
     queries: {
       refetchOnWindowFocus: false,
-      retry: 1,
+      retry: (count, error) =>
+        !(error instanceof ApiError && (error.status === 401 || error.status === 403)) &&
+        count < 1,
     },
   },
 });
 
 // `prefixes` decides which tab is highlighted: a property screen belongs to
-// the Properties tab.
+// the Properties tab. `admin` tabs are hidden from everyone else (and the
+// gateway refuses their API calls too).
 const VIEWS = [
-  { to: "/coverage", label: "UPRN Coverage", prefixes: ["/coverage"] },
-  { to: "/quality", label: "Data Quality", prefixes: ["/quality"] },
-  { to: "/properties", label: "Properties", prefixes: ["/properties", "/property/"] },
+  { to: "/coverage", label: "UPRN Coverage", prefixes: ["/coverage"], admin: true },
+  { to: "/quality", label: "Data Quality", prefixes: ["/quality"], admin: true },
+  { to: "/properties", label: "Properties", prefixes: ["/properties", "/property/"], admin: false },
+  { to: "/approvals", label: "Approvals", prefixes: ["/approvals"], admin: true },
 ];
 
+/**
+ * The access gate: nothing below renders until /auth/me says who this is.
+ * Signed out -> sign-in page; signed in but not approved -> "being reviewed".
+ */
 function Layout() {
+  const me = useMe();
+
+  if (me.isPending) return <div className="auth-loading" aria-busy="true" />;
+  if (me.isError) {
+    return (
+      <main className="auth">
+        <div className="banner banner--error" role="alert">
+          <strong>Couldn’t reach Property Discovery.</strong>
+          <button type="button" onClick={() => me.refetch()}>
+            Retry
+          </button>
+        </div>
+      </main>
+    );
+  }
+  if (!me.data) return <SignInPage />;
+  if (me.data.status !== "approved") return <PendingPage email={me.data.email} />;
+  return <AppShell />;
+}
+
+function AppShell() {
   const { pathname } = useLocation();
+  const me = useMe().data!;
+  const isAdmin = me.role === "admin";
   // A property screen is a full-screen detail view: on phones it brings its
   // own top bar (with Back) and the app nav steps aside (see styles.css).
   const detail = pathname.startsWith("/property/");
@@ -52,7 +105,7 @@ function Layout() {
             <span className="appnav__wordmark">Property Discovery</span>
           </Link>
           <div className="appnav__tabs">
-            {VIEWS.map((v) => {
+            {VIEWS.filter((v) => isAdmin || !v.admin).map((v) => {
               const active = v.prefixes.some((p) => pathname.startsWith(p));
               return (
                 <Link
@@ -66,6 +119,12 @@ function Layout() {
               );
             })}
           </div>
+          <div className="appnav__user">
+            <span title={me.email}>
+              <Avatar user={me} size={28} />
+            </span>
+            <SignOutButton className="appnav__signout" />
+          </div>
         </div>
       </nav>
 
@@ -76,13 +135,26 @@ function Layout() {
   );
 }
 
+/** Admin-only screens: anyone else is sent to Properties. */
+function AdminOnly({ children }: { children: ReactNode }) {
+  const me = useMe().data;
+  return me?.role === "admin" ? <>{children}</> : <Navigate to="/properties" replace />;
+}
+
+/** Where "/" (and unknown paths) lead: admins to Coverage, everyone else to Properties. */
+function Home() {
+  const me = useMe().data;
+  return <Navigate to={me?.role === "admin" ? "/coverage" : "/properties"} replace />;
+}
+
 const router = createBrowserRouter([
   {
     element: <Layout />,
     children: [
-      { index: true, element: <Navigate to="/coverage" replace /> },
-      { path: "coverage", element: <CoverageDashboard /> },
-      { path: "quality", element: <QualityDashboard /> },
+      { index: true, element: <Home /> },
+      { path: "coverage", element: <AdminOnly><CoverageDashboard /></AdminOnly> },
+      { path: "quality", element: <AdminOnly><QualityDashboard /></AdminOnly> },
+      { path: "approvals", element: <AdminOnly><ApprovalsPage /></AdminOnly> },
       // Lazy: the Properties screens (and Ant Design with them) load on first
       // visit. The router waits for the chunk before rendering, so there's no
       // flash, and Back still restores scroll (the chunk is cached by then).
@@ -94,7 +166,9 @@ const router = createBrowserRouter([
         path: "property/:uprn",
         lazy: () => import("./pages/propertiesRoutes").then((m) => ({ Component: m.PropertyRoute })),
       },
-      { path: "*", element: <Navigate to="/coverage" replace /> },
+      // Sign-out lands here; once signed in again, it forwards to the home tab.
+      { path: "login", element: <Home /> },
+      { path: "*", element: <Home /> },
     ],
   },
 ]);

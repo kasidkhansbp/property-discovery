@@ -19,13 +19,17 @@ from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from .auth import require_admin, require_approved
-from .config import frontend_origins
+from .config import frontend_origins, google_client_id, session_secret
 from .db import close_pool, open_pool
 from .routers import admin, auth, coverage, epc_coverage, properties, quality
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Fail at startup, not half-way through someone's sign-in, when the auth
+    # settings are missing (each raises a RuntimeError naming the variable).
+    google_client_id()
+    session_secret()
     open_pool()
     try:
         yield

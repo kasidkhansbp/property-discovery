@@ -1,9 +1,14 @@
 // Thin fetch wrapper for the gateway. One place that knows the base URL, turns
 // non-2xx responses into a typed error (surfacing FastAPI's `detail`), and
 // parses JSON — every endpoint module builds on this.
+//
+// Every call sends the session cookie (`credentials: "include"`): the gateway
+// is on another origin (api.lookbyb.co.uk; localhost:8000 in development) and
+// gates every route on it. A 401 means the session is gone, and App.tsx sends
+// the user back to the sign-in page.
 
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000"
+  import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000"
 ).replace(/\/+$/, "");
 
 export class ApiError extends Error {
@@ -22,9 +27,22 @@ export async function apiGet<T>(
   signal?: AbortSignal,
 ): Promise<T> {
   const query = params && [...params.keys()].length ? `?${params.toString()}` : "";
-  const res = await fetch(`${API_BASE_URL}${path}${query}`, {
-    signal,
-    headers: { Accept: "application/json" },
+  return apiFetch<T>(`${path}${query}`, { method: "GET", signal });
+}
+
+export async function apiPost<T>(path: string, body?: unknown): Promise<T> {
+  return apiFetch<T>(path, {
+    method: "POST",
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}
+
+async function apiFetch<T>(path: string, init: RequestInit): Promise<T> {
+  const res = await fetch(`${API_BASE_URL}${path}`, {
+    ...init,
+    credentials: "include",
+    headers: { Accept: "application/json", ...init.headers },
   });
 
   if (!res.ok) {
@@ -39,5 +57,6 @@ export async function apiGet<T>(
     throw new ApiError(res.status, message);
   }
 
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
