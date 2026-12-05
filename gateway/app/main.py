@@ -15,11 +15,13 @@ from __future__ import annotations
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from .auth import require_admin, require_approved
+from .config import frontend_origins
 from .db import close_pool, open_pool
-from .routers import coverage, epc_coverage, properties, quality
+from .routers import admin, auth, coverage, epc_coverage, properties, quality
 
 
 @asynccontextmanager
@@ -48,20 +50,26 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# The frontend (frontend/) is served from a different origin in development, so
-# allow cross-origin reads. Tighten `allow_origins` to the real UI origin(s)
-# before this is exposed beyond local development.
+# The frontend is on another origin (lookbyb.co.uk vs api.lookbyb.co.uk; in
+# development localhost:5173 vs localhost:8000), and it sends the session
+# cookie, so CORS must name the exact origins (no "*") and allow credentials.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
-    allow_methods=["GET"],
-    allow_headers=["*"],
+    allow_origins=frontend_origins(),
+    allow_credentials=True,
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "Accept"],
 )
 
-app.include_router(coverage.router)
-app.include_router(epc_coverage.router)
-app.include_router(quality.router)
-app.include_router(properties.router)
+# Access gate, checked on every request (see auth.py). Sign-in routes and
+# /health are open; Properties needs an approved user; the data tools
+# (coverage, EPC coverage, data quality) and Approvals are admin-only.
+app.include_router(auth.router)
+app.include_router(properties.router, dependencies=[Depends(require_approved)])
+app.include_router(coverage.router, dependencies=[Depends(require_admin)])
+app.include_router(epc_coverage.router, dependencies=[Depends(require_admin)])
+app.include_router(quality.router, dependencies=[Depends(require_admin)])
+app.include_router(admin.router)
 
 
 @app.get("/health", tags=["meta"], summary="Liveness probe")

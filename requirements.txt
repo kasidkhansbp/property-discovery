@@ -22,3 +22,5 @@ fastapi==0.159.0             # HTTP API framework for gateway/app
 uvicorn[standard]==0.54.0    # ASGI server to run the gateway
 psycopg_pool==3.3.3          # connection pool the gateway holds across requests
 python-dotenv==1.2.3         # load repo .env in local dev (optional at runtime)
+google-auth==2.63.3          # verify Google sign-in ID tokens (gateway/app/auth.py)
+itsdangerous==2.2.0          # sign the gateway's session cookie

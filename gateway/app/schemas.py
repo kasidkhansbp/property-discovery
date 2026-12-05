@@ -357,3 +357,41 @@ class EpcCoverageFilterOptions(BaseModel):
     uprn_source: list[str]
     constituent_country: list[str]
     postcode_prefix: list[str]
+
+
+# ---- auth + approvals ----------------------------------------------------------
+
+
+class GoogleSignIn(BaseModel):
+    """The ID token the Google sign-in button hands the frontend."""
+
+    credential: str = Field(min_length=1, description="Google ID token (a JWT)")
+
+
+class Me(BaseModel):
+    """The signed-in user, as they see themselves.
+
+    ``status`` is only ``approved`` or ``pending``: rejected and revoked users
+    are shown as pending and never told.
+    """
+
+    email: str
+    name: str | None = None
+    picture_url: str | None = None
+    status: Literal["approved", "pending"]
+    role: Literal["user", "admin"]
+
+
+class AdminUser(BaseModel):
+    """A user row as the Approvals page sees it (real status included)."""
+
+    id: int
+    email: str
+    name: str | None = None
+    picture_url: str | None = None
+    status: Literal["pending", "approved", "rejected", "revoked"]
+    role: Literal["user", "admin"]
+    created_at: datetime
+    last_login_at: datetime | None = None
+    status_changed_at: datetime | None = None
+    status_changed_by: int | None = None

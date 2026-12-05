@@ -5,3 +5,4 @@
 -r requirements.txt
 
 pytest==9.1.1
+httpx==0.29.0                # FastAPI TestClient (tests/gateway/test_auth.py)
