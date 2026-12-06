@@ -19,7 +19,7 @@ import { ApiError } from "./api/client";
 import { BrowseCursorsProvider } from "./hooks/useBrowseCursors";
 import { HouseAnimation } from "./components/HouseAnimation";
 import { ME_KEY, useMe } from "./hooks/useMe";
-import { ApprovalsPage, Avatar } from "./pages/ApprovalsPage";
+import { ApprovalsPage, Avatar, usePendingApprovals } from "./pages/ApprovalsPage";
 import { PendingPage, SignInPage, SignOutButton } from "./pages/AuthPages";
 import { CoverageDashboard } from "./pages/CoverageDashboard";
 import { QualityDashboard } from "./pages/QualityDashboard";
@@ -89,6 +89,7 @@ function AppShell() {
   const { pathname } = useLocation();
   const me = useMe().data!;
   const isAdmin = me.role === "admin";
+  const pending = usePendingApprovals(isAdmin);
   // A property screen is a full-screen detail view: on phones it brings its
   // own top bar (with Back) and the app nav steps aside (see styles.css).
   const detail = pathname.startsWith("/property/");
@@ -108,6 +109,7 @@ function AppShell() {
           <div className="appnav__tabs">
             {VIEWS.filter((v) => isAdmin || !v.admin).map((v) => {
               const active = v.prefixes.some((p) => pathname.startsWith(p));
+              const badge = v.to === "/approvals" ? pending : 0;
               return (
                 <Link
                   key={v.to}
@@ -116,6 +118,11 @@ function AppShell() {
                   aria-current={active ? "page" : undefined}
                 >
                   {v.label}
+                  {badge > 0 && (
+                    <span className="appnav__badge" aria-label={`${badge} pending`}>
+                      {badge > 99 ? "99+" : badge}
+                    </span>
+                  )}
                 </Link>
               );
             })}

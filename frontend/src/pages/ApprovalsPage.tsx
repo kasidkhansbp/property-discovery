@@ -17,6 +17,23 @@ import { useMe } from "../hooks/useMe";
 
 const USERS_KEY = ["admin-users"] as const;
 
+/**
+ * How many sign-ins are waiting for approval, for the red badge on the nav's
+ * Approvals tab (admins only). Shares the Approvals page's query, so the badge
+ * drops the moment a request is approved or rejected there; it also re-checks
+ * every minute and when you come back to the tab, to catch new requests.
+ */
+export function usePendingApprovals(enabled: boolean) {
+  const users = useQuery({
+    queryKey: USERS_KEY,
+    queryFn: ({ signal }) => fetchUsers(signal),
+    enabled,
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
+  });
+  return users.data?.filter((u) => u.status === "pending").length ?? 0;
+}
+
 const FILTERS: { value: UserStatus | "all"; label: string }[] = [
   { value: "pending", label: "Pending" },
   { value: "approved", label: "Approved" },
