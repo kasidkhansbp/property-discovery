@@ -38,6 +38,9 @@ import { propertyLinkState, propertyPath } from "../routes";
 
 const { Text, Title } = Typography;
 
+// Random picks for an empty "I'm Feeling Lucky": the examples that aren't a bare UPRN.
+const LUCKY_EXAMPLES = EXAMPLES.filter((ex) => !/^\d+$/.test(ex));
+
 function describe(err: unknown) {
   return err instanceof ApiError ? `${err.message} (HTTP ${err.status})` : String(err);
 }
@@ -57,15 +60,18 @@ export function SearchHome() {
     setParams(q ? { q } : {});
   }
 
-  // I'm Feeling Lucky: search, then open the top match's property screen
-  // directly. An empty box tries a random example. No match, or a query the
-  // gateway can't use, falls back to the normal results page, which explains.
+  // I'm Feeling Lucky: search, then open the top addressed match's property
+  // screen directly. A UPRN with no address has no sales or EPC record (the
+  // address comes from EPC), so it is skipped. An empty box tries a random
+  // example, never a bare UPRN, which may be one of those. No addressed match,
+  // or a query the gateway can't use, falls back to the normal results page,
+  // which explains.
   async function feelingLucky(q: string) {
-    const query = q || EXAMPLES[Math.floor(Math.random() * EXAMPLES.length)];
+    const query = q || LUCKY_EXAMPLES[Math.floor(Math.random() * LUCKY_EXAMPLES.length)];
     setLucky(true);
     try {
       const result = await queryClient.fetchQuery(propertySearchQuery(query, SEARCH_PAGE_SIZE));
-      const top = result.items[0];
+      const top = result.items.find((row) => row.full_address);
       if (top) {
         navigate(propertyPath(top.uprn), { state: propertyLinkState(top) });
         return;
