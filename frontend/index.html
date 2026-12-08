@@ -1,19 +1,110 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>lookbyb - Know a home's history before you buy</title>
+    <meta
+      name="description"
+      content="Look up a home in England and Wales and see every recorded sale and every energy certificate on one timeline. Built on HM Land Registry, EPC and Ordnance Survey open data."
+    />
+    <link rel="canonical" href="https://www.lookbyb.co.uk/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="lookbyb" />
+    <meta property="og:title" content="lookbyb - Know a home's history before you buy" />
+    <meta
+      property="og:description"
+      content="Every recorded sale and every energy certificate for a home in England and Wales, on one timeline."
+    />
+    <meta property="og:url" content="https://www.lookbyb.co.uk/" />
+    <meta property="og:locale" content="en_GB" />
+    <meta name="twitter:card" content="summary" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Nunito:wght@800&display=swap"
     />
-    <title>Before You Buy</title>
+    <!-- With JavaScript on, React replaces the static landing copy in #root as
+         soon as it mounts; hide it until then so signed-in users don't see it
+         flash. Crawlers and filters that don't run JavaScript still read it. -->
+    <script>
+      document.documentElement.className += " js";
+    </script>
+    <style>
+      .js .static-landing { display: none; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- Static copy of the signed-out landing page (SignInPage in
+           src/pages/AuthPages.tsx). Keep the wording in step with it. -->
+      <main class="landing static-landing">
+        <header class="landing__top">
+          <div class="auth__brand">
+            <span class="appnav__wordmark">lookbyb</span>
+          </div>
+        </header>
+
+        <section class="landing__intro" aria-labelledby="static-landing-heading">
+          <p class="eyebrow">Property research for England and Wales</p>
+          <h1 id="static-landing-heading" class="landing__headline">
+            Know a home's history before you buy.
+          </h1>
+          <p class="landing__lede">
+            Look up a home and see every recorded sale and every energy certificate
+            on one timeline. Check what it sold for, how often it has changed hands
+            and how efficient it is before you make an offer.
+          </p>
+        </section>
+
+        <section class="landing__card">
+          <h2 class="auth__title">Sign in</h2>
+          <p class="auth__text">
+            Invite-only for now. Continue with Google to sign in or request access.
+            Signing in needs JavaScript.
+          </p>
+        </section>
+
+        <section class="landing__features" aria-label="What you get">
+          <ul class="landing__list">
+            <li class="landing__feature">
+              <div>
+                <h3 class="landing__feature-title">Every recorded sale</h3>
+                <p class="landing__feature-text">
+                  Price paid, date, freehold or leasehold and new-build flag for each
+                  sale, from HM Land Registry.
+                </p>
+              </div>
+            </li>
+            <li class="landing__feature">
+              <div>
+                <h3 class="landing__feature-title">Every energy certificate</h3>
+                <p class="landing__feature-text">
+                  Current and potential EPC rating, floor area, construction age and
+                  tenure for each certificate.
+                </p>
+              </div>
+            </li>
+            <li class="landing__feature">
+              <div>
+                <h3 class="landing__feature-title">One home, one record</h3>
+                <p class="landing__feature-text">
+                  Sales and certificates are linked to the home's unique property
+                  reference number (UPRN), with a map link to its exact location.
+                </p>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <footer class="landing__footer">
+          Built on open data from HM Land Registry Price Paid, the EPC register and
+          Ordnance Survey Open UPRN.
+        </footer>
+      </main>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
