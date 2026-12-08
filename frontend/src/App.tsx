@@ -17,6 +17,7 @@ import {
 
 import { ApiError } from "./api/client";
 import { BrowseCursorsProvider } from "./hooks/useBrowseCursors";
+import { CookieBanner } from "./components/CookieBanner";
 import { HouseAnimation } from "./components/HouseAnimation";
 import { ME_KEY, useMe } from "./hooks/useMe";
 import { ApprovalsPage, Avatar, usePendingApprovals } from "./pages/ApprovalsPage";
@@ -208,6 +209,7 @@ export function App() {
       <BrowseCursorsProvider>
         <RouterProvider router={router} />
       </BrowseCursorsProvider>
+      <CookieBanner />
     </QueryClientProvider>
   );
 }

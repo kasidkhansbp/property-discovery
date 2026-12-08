@@ -2,13 +2,28 @@
 <html lang="en-GB">
   <head>
     <meta charset="UTF-8" />
-    <!-- Google Tag Manager -->
-    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PQ5FM2BV"></script>
+    <!-- Google Consent Mode: everything is denied until the visitor accepts
+         analytics in the cookie banner (src/components/CookieBanner.tsx). A
+         choice saved on an earlier visit is applied here, before any tag runs.
+         Keep the storage key in step with src/consent.ts. -->
     <script>
       window.dataLayer = window.dataLayer || [];
       function gtag(){dataLayer.push(arguments);}
+      gtag('consent', 'default', {
+        ad_storage: 'denied',
+        ad_user_data: 'denied',
+        ad_personalization: 'denied',
+        analytics_storage: 'denied'
+      });
+      try {
+        if (localStorage.getItem('lookbyb-cookie-consent') === 'granted') {
+          gtag('consent', 'update', { analytics_storage: 'granted' });
+        }
+      } catch (e) {}
       gtag('js', new Date());
     </script>
+    <!-- Google Tag Manager -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-PQ5FM2BV"></script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>lookbyb - Know a home's history before you buy</title>

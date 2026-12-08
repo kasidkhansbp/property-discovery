@@ -14,6 +14,7 @@ import { GoogleSignInButton, googleSignOut } from "../components/GoogleSignInBut
 import { HouseAnimation } from "../components/HouseAnimation";
 import { Rating } from "../components/PropertyHistory";
 import { ME_KEY } from "../hooks/useMe";
+import { openCookieSettings } from "../consent";
 
 /** The same lockup as the app nav: the animated house and "lookbyb". */
 function BrandMark() {
@@ -135,7 +136,10 @@ export function SignInPage() {
 
       <footer className="landing__footer">
         Built on open data from HM Land Registry Price Paid, the EPC register and
-        Ordnance Survey Open UPRN.
+        Ordnance Survey Open UPRN.{" "}
+        <button type="button" className="link-button" onClick={openCookieSettings}>
+          Cookie settings
+        </button>
       </footer>
     </main>
   );
