@@ -2,7 +2,7 @@
 // submitted query. A 4xx means the query itself is unusable (too short, too
 // broad), so it isn't retried: retrying would give the same answer.
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { ApiError } from "../api/client";
 import { fetchPropertySearch } from "../api/properties";
@@ -13,12 +13,21 @@ export const SEARCH_MAX_LIMIT = 100;
 
 const STALE_TIME_MS = 5 * 60 * 1000;
 
-/** Shared with the "I'm Feeling Lucky" fetch, so it fills the same cache entry. */
-export function propertySearchQuery(q: string, limit: number) {
+function retrySearch(failures: number, error: Error) {
+  return !(error instanceof ApiError && error.status >= 400 && error.status < 500) && failures < 1;
+}
+
+/**
+ * Shared with the submit and "I'm Feeling Lucky" fetches, so they fill the same
+ * cache entry. `submitted` is not part of the key: it only tells the gateway to
+ * record the search.
+ */
+export function propertySearchQuery(q: string, limit: number, submitted = false) {
   const query = q.trim();
   return {
     queryKey: ["property-search", query, limit] as const,
-    queryFn: ({ signal }: { signal?: AbortSignal }) => fetchPropertySearch(query, limit, signal),
+    queryFn: ({ signal }: { signal?: AbortSignal }) =>
+      fetchPropertySearch(query, limit, signal, submitted),
     staleTime: STALE_TIME_MS,
   };
 }
@@ -30,8 +39,22 @@ export function usePropertySearch(q: string, limit: number) {
     enabled: query.length > 0,
     // "Show more" keeps the current results on screen while the longer list loads.
     placeholderData: keepPreviousData,
-    retry: (failures, error) =>
-      !(error instanceof ApiError && error.status >= 400 && error.status < 500) &&
-      failures < 1,
+    retry: retrySearch,
   });
+}
+
+/**
+ * Starts the request for a search the person typed and submitted, marked so the
+ * gateway records it. usePropertySearch then joins this request instead of
+ * sending its own. Its own requests (reload, Back, shared link, "Show more")
+ * are never marked, and a repeat answered from cache sends nothing.
+ */
+export function useSubmitSearch() {
+  const client = useQueryClient();
+  return (q: string) => {
+    void client.prefetchQuery({
+      ...propertySearchQuery(q, SEARCH_PAGE_SIZE, true),
+      retry: retrySearch,
+    });
+  };
 }

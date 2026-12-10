@@ -8,8 +8,7 @@ interface ImportMeta {
   readonly env: ImportMetaEnv;
 }
 
-// Defined by the inline script in index.html (Google tag / Tag Manager).
+// Google Tag Manager's queue, created in consent.ts.
 interface Window {
   dataLayer?: unknown[];
-  gtag?: (...args: unknown[]) => void;
 }

@@ -49,13 +49,18 @@ export interface PropertySearchResult {
  * postcode, an address containing a postcode, or free text. Best matches first,
  * no paging. A query the gateway can't use (e.g. too short) is a 422 ApiError
  * whose message says what to type instead.
+ *
+ * `submitted` marks a search the person typed and submitted; only those are
+ * recorded by the gateway.
  */
 export function fetchPropertySearch(
   q: string,
   limit: number,
   signal?: AbortSignal,
+  submitted = false,
 ): Promise<PropertySearchResult> {
   const params = new URLSearchParams({ q, limit: String(limit) });
+  if (submitted) params.set("submitted", "true");
   return apiGet<PropertySearchResult>("/properties/search", params, signal);
 }
 

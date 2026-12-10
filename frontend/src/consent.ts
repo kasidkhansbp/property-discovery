@@ -1,10 +1,10 @@
-// Analytics consent (UK GDPR / PECR). index.html sets every Google Consent
-// Mode signal to "denied" before Tag Manager loads, and re-applies a saved
-// "granted" choice on later visits. This module records the visitor's choice
-// from the cookie banner and tells Google about it.
+// Analytics consent (UK GDPR / PECR). Google Tag Manager is loaded only once the
+// visitor has accepted analytics: on "Accept" in the cookie banner, or at startup
+// (main.tsx) when they accepted on an earlier visit. Until then, and after
+// "Reject", the page never contacts Tag Manager.
 
-// Keep in step with the inline script in index.html.
 const STORAGE_KEY = "lookbyb-cookie-consent";
+const GTM_ID = "GTM-PQ5FM2BV";
 
 export type ConsentChoice = "granted" | "denied";
 
@@ -26,8 +26,47 @@ export function setConsent(choice: ConsentChoice) {
   } catch {
     // Storage blocked: the choice still applies for this page view.
   }
-  window.gtag?.("consent", "update", { analytics_storage: choice });
-  if (choice === "denied") clearAnalyticsCookies();
+  if (choice === "granted") {
+    loadTagManager();
+    return;
+  }
+  if (tagManagerLoaded) gtag("consent", "update", { analytics_storage: "denied" });
+  clearAnalyticsCookies();
+  // A loaded script can't be unloaded, so withdrawing consent needs a fresh page.
+  if (tagManagerLoaded) location.reload();
+}
+
+/** Call once at startup: loads analytics if it was accepted on an earlier visit. */
+export function startAnalyticsIfAllowed() {
+  if (getConsent() === "granted") loadTagManager();
+}
+
+let tagManagerLoaded = false;
+
+// Google's tags read the `arguments` object itself; a plain array is ignored.
+function gtag(..._args: unknown[]) {
+  window.dataLayer = window.dataLayer ?? [];
+  window.dataLayer.push(arguments);
+}
+
+function loadTagManager() {
+  if (tagManagerLoaded) return;
+  tagManagerLoaded = true;
+  // Consent has to be queued before the script runs. Ads stay denied: the
+  // banner only asks about analytics.
+  gtag("consent", "default", {
+    ad_storage: "denied",
+    ad_user_data: "denied",
+    ad_personalization: "denied",
+    analytics_storage: "granted",
+  });
+  gtag("js", new Date());
+  // Part of Google's standard snippet: fires the container's page view triggers.
+  window.dataLayer?.push({ "gtm.start": Date.now(), event: "gtm.js" });
+  const script = document.createElement("script");
+  script.async = true;
+  script.src = `https://www.googletagmanager.com/gtm.js?id=${GTM_ID}`;
+  document.head.appendChild(script);
 }
 
 export function openCookieSettings() {

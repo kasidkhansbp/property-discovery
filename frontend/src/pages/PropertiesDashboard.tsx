@@ -33,6 +33,7 @@ import {
   SEARCH_MAX_LIMIT,
   SEARCH_PAGE_SIZE,
   usePropertySearch,
+  useSubmitSearch,
 } from "../hooks/usePropertySearch";
 import { propertyLinkState, propertyPath } from "../routes";
 
@@ -51,11 +52,14 @@ export function SearchHome() {
   const searchLimit = params.get("more") === "1" ? SEARCH_MAX_LIMIT : SEARCH_PAGE_SIZE;
   const search = usePropertySearch(searchQuery, searchLimit);
   const searching = searchQuery.length > 0;
+  const submitSearch = useSubmitSearch();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [lucky, setLucky] = useState(false);
 
-  function runSearch(q: string) {
+  function runSearch(q: string, typed = false) {
+    // Start a typed search here, so only those are recorded (see useSubmitSearch).
+    if (typed && q) submitSearch(q);
     // A new search is a new history entry, so Back returns to what was before.
     setParams(q ? { q } : {});
   }
@@ -70,7 +74,10 @@ export function SearchHome() {
     const query = q || LUCKY_EXAMPLES[Math.floor(Math.random() * LUCKY_EXAMPLES.length)];
     setLucky(true);
     try {
-      const result = await queryClient.fetchQuery(propertySearchQuery(query, SEARCH_PAGE_SIZE));
+      // Only what the person typed is recorded, not a random example.
+      const result = await queryClient.fetchQuery(
+        propertySearchQuery(query, SEARCH_PAGE_SIZE, q !== ""),
+      );
       const top = result.items.find((row) => row.full_address);
       if (top) {
         navigate(propertyPath(top.uprn), { state: propertyLinkState(top) });

@@ -23,7 +23,8 @@ export const EXAMPLES = [
 interface PropertySearchBarProps {
   /** The submitted query; the box resets to it when it changes from outside. */
   value: string;
-  onSearch: (q: string) => void;
+  /** `typed` is false for the example chips and for clearing the box. */
+  onSearch: (q: string, typed: boolean) => void;
   busy?: boolean;
   layout?: "landing" | "compact";
   /** Landing only: go straight to the top match for the draft. */
@@ -44,14 +45,14 @@ export function PropertySearchBar({
 
   useEffect(() => setDraft(value), [value]);
 
-  function run(q: string) {
+  function run(q: string, typed = false) {
     setDraft(q);
-    onSearch(q.trim());
+    onSearch(q.trim(), typed);
   }
 
   function submit(e: FormEvent) {
     e.preventDefault();
-    run(draft);
+    run(draft, true);
   }
 
   return (
