@@ -13,8 +13,8 @@ import { ApiError } from "../api/client";
 import { GoogleSignInButton, googleSignOut } from "../components/GoogleSignInButton";
 import { HouseAnimation } from "../components/HouseAnimation";
 import { Rating } from "../components/PropertyHistory";
+import { SiteFooter } from "../components/SiteFooter";
 import { ME_KEY } from "../hooks/useMe";
-import { openCookieSettings } from "../consent";
 
 /** The same lockup as the app nav: the animated house and "lookbyb". */
 function BrandMark() {
@@ -50,15 +50,18 @@ function AnimatedHeadline() {
 
 function AuthCard({ children }: { children: React.ReactNode }) {
   return (
-    <main className="auth">
-      <div className="auth__card">
-        <BrandMark />
-        <p className="auth__tagline">
-          Know a home's history before you buy.
-        </p>
-        {children}
-      </div>
-    </main>
+    <>
+      <main className="auth">
+        <div className="auth__card">
+          <BrandMark />
+          <p className="auth__tagline">
+            Know a home's history before you buy.
+          </p>
+          {children}
+        </div>
+      </main>
+      <SiteFooter />
+    </>
   );
 }
 
@@ -85,63 +88,58 @@ export function SignInPage() {
   }
 
   return (
-    <main className="landing">
-      <header className="landing__top">
-        <BrandMark />
-      </header>
+    <>
+      <main className="landing">
+        <header className="landing__top">
+          <BrandMark />
+        </header>
 
-      <section className="landing__intro" aria-labelledby="landing-heading">
-        <p className="eyebrow">Property research for England and Wales</p>
-        <h1 id="landing-heading" className="landing__headline">
-          <AnimatedHeadline />
-        </h1>
-        <p className="landing__lede">
-          Look up a home and see every recorded sale and every energy certificate
-          on one timeline. Check what it sold for, how often it has changed hands
-          and how efficient it is before you make an offer.
-        </p>
-      </section>
-
-      <section className="landing__card" aria-labelledby="signin-heading">
-        <h2 id="signin-heading" className="auth__title">
-          Sign in
-        </h2>
-        <p className="auth__text">
-          Invite-only for now. Continue with Google to sign in or request access.
-        </p>
-        <GoogleSignInButton onCredential={onCredential} />
-        {busy && <p className="auth__hint">Signing you in…</p>}
-        {error && (
-          <p className="auth__error" role="alert">
-            {error}
+        <section className="landing__intro" aria-labelledby="landing-heading">
+          <p className="eyebrow">Property research for England and Wales</p>
+          <h1 id="landing-heading" className="landing__headline">
+            <AnimatedHeadline />
+          </h1>
+          <p className="landing__lede">
+            Look up a home and see every recorded sale and every energy certificate
+            on one timeline. Check what it sold for, how often it has changed hands
+            and how efficient it is before you make an offer.
           </p>
-        )}
-      </section>
+        </section>
 
-      <section className="landing__features" aria-label="What you get">
-        <ul className="landing__list">
-          {FEATURES.map((f) => (
-            <li key={f.title} className="landing__feature">
-              <span className="landing__feature-mark" aria-hidden="true" />
-              <div>
-                <h3 className="landing__feature-title">{f.title}</h3>
-                <p className="landing__feature-text">{f.text}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </section>
+        <section className="landing__card" aria-labelledby="signin-heading">
+          <h2 id="signin-heading" className="auth__title">
+            Sign in
+          </h2>
+          <p className="auth__text">
+            Invite-only for now. Continue with Google to sign in or request access.
+          </p>
+          <GoogleSignInButton onCredential={onCredential} />
+          {busy && <p className="auth__hint">Signing you in…</p>}
+          {error && (
+            <p className="auth__error" role="alert">
+              {error}
+            </p>
+          )}
+        </section>
 
-      <ExampleTimeline />
+        <section className="landing__features" aria-label="What you get">
+          <ul className="landing__list">
+            {FEATURES.map((f) => (
+              <li key={f.title} className="landing__feature">
+                <span className="landing__feature-mark" aria-hidden="true" />
+                <div>
+                  <h3 className="landing__feature-title">{f.title}</h3>
+                  <p className="landing__feature-text">{f.text}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <footer className="landing__footer">
-        Built on open data from HM Land Registry Price Paid, the EPC register and
-        Ordnance Survey Open UPRN.{" "}
-        <button type="button" className="link-button" onClick={openCookieSettings}>
-          Cookie settings
-        </button>
-      </footer>
-    </main>
+        <ExampleTimeline />
+      </main>
+      <SiteFooter />
+    </>
   );
 }
 

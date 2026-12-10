@@ -19,6 +19,7 @@ import { ApiError } from "./api/client";
 import { BrowseCursorsProvider } from "./hooks/useBrowseCursors";
 import { CookieBanner } from "./components/CookieBanner";
 import { HouseAnimation } from "./components/HouseAnimation";
+import { SiteFooter } from "./components/SiteFooter";
 import { ME_KEY, useMe } from "./hooks/useMe";
 import { ApprovalsPage, Avatar, usePendingApprovals } from "./pages/ApprovalsPage";
 import { PendingPage, SignInPage, SignOutButton } from "./pages/AuthPages";
@@ -138,6 +139,7 @@ function AppShell() {
       </nav>
 
       <Outlet />
+      <SiteFooter />
       {/* Back restores the list's scroll position; a new screen starts at the top. */}
       <ScrollRestoration />
     </div>
@@ -167,6 +169,23 @@ function PropertiesGate() {
 }
 
 const router = createBrowserRouter([
+  // The legal pages are public: they sit outside Layout, the access gate.
+  {
+    path: "privacy",
+    lazy: () => import("./pages/LegalPages").then((m) => ({ Component: m.PrivacyPage })),
+  },
+  {
+    path: "cookies",
+    lazy: () => import("./pages/LegalPages").then((m) => ({ Component: m.CookiesPage })),
+  },
+  {
+    path: "terms",
+    lazy: () => import("./pages/LegalPages").then((m) => ({ Component: m.TermsPage })),
+  },
+  {
+    path: "data-sources",
+    lazy: () => import("./pages/LegalPages").then((m) => ({ Component: m.DataSourcesPage })),
+  },
   {
     element: <Layout />,
     children: [

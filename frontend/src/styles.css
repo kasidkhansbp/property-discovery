@@ -31,6 +31,7 @@
   --font: "Inter", Arial, Helvetica, sans-serif;
   --font-mono: "Courier New", Courier, ui-monospace, SFMono-Regular, monospace;
   --nav-h: 56px;
+  --footer-h: 80px; /* .site-footer on a wide screen, with its top margin */
   color-scheme: light;
 }
 
@@ -655,8 +656,9 @@ button:disabled {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  min-height: calc(100vh - var(--nav-h) - 120px);
-  min-height: calc(100dvh - var(--nav-h) - 120px);
+  /* 120px of page padding, and room for the site footer. */
+  min-height: calc(100vh - var(--nav-h) - 120px - var(--footer-h));
+  min-height: calc(100dvh - var(--nav-h) - 120px - var(--footer-h));
   max-width: 640px;
   margin: 0 auto;
   padding-bottom: 8vh;
@@ -1398,7 +1400,7 @@ button.epc-card:hover {
 }
 
 .auth {
-  min-height: 100vh;
+  min-height: calc(100vh - var(--footer-h));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1628,8 +1630,7 @@ button.epc-card:hover {
     "intro"
     "card"
     "features"
-    "example"
-    "footer";
+    "example";
   gap: 24px;
 }
 
@@ -1638,7 +1639,6 @@ button.epc-card:hover {
 .landing__card { grid-area: card; }
 .landing__features { grid-area: features; }
 .landing__example { grid-area: example; }
-.landing__footer { grid-area: footer; }
 
 .landing__intro .eyebrow {
   margin: 0 0 12px;
@@ -1789,13 +1789,6 @@ button.epc-card:hover {
   color: var(--muted);
 }
 
-.landing__footer {
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
-  color: var(--faint);
-}
-
 /* ---- Sign-in page entrance ----
    The logo house draws, the headline rises word by word ("buy." ends blue and
    underlined), then the lede, sign-in card, features and example follow in
@@ -1805,8 +1798,7 @@ button.epc-card:hover {
 .landing__lede,
 .landing__card,
 .landing__feature,
-.landing__example,
-.landing__footer {
+.landing__example {
   /* backwards, not both: once done, the end state lets go, so the card's
      hover lift (a transform) still works. */
   animation: landing-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) backwards;
@@ -1819,7 +1811,6 @@ button.epc-card:hover {
 .landing__feature:nth-child(2) { animation-delay: 1.1s; }
 .landing__feature:nth-child(3) { animation-delay: 1.2s; }
 .landing__example { animation-delay: 1.1s; }
-.landing__footer { animation-delay: 1.5s; }
 
 @keyframes mark-pop {
   0% {
@@ -1898,8 +1889,7 @@ button.epc-card:hover {
     grid-template-areas:
       "top top"
       "intro card"
-      "features example"
-      "footer footer";
+      "features example";
     column-gap: 72px;
     row-gap: 40px;
   }
@@ -1989,4 +1979,142 @@ button.epc-card:hover {
 
 .link-button:hover {
   color: var(--accent);
+}
+
+/* ---- Site footer (components/SiteFooter.tsx) ----
+   A full-width grey bar like Google's. It sits at the bottom of the window on
+   short pages (a sticky `top: 100vh` is pushed back up to the end of its
+   container) and after the content on long ones. */
+#root,
+.app {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.site-footer {
+  position: sticky;
+  top: 100vh;
+  margin-top: 32px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Phone: centred and wrapping. Wide: the first link left, the rest right. */
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  padding: 4px 8px;
+}
+
+.site-footer__links a,
+.site-footer__links button {
+  padding: 9px 12px;
+  font: inherit;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+}
+
+.site-footer__links a:hover,
+.site-footer__links button:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .site-footer__links {
+    justify-content: flex-end;
+  }
+
+  .site-footer__links > :first-child {
+    margin-right: auto;
+  }
+}
+
+/* ---- Legal pages (pages/LegalPages.tsx) ---- */
+.legal {
+  max-width: 752px;
+  margin: 0 auto;
+  padding: 32px 16px 16px;
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--text-2);
+}
+
+.legal h1 {
+  margin: 0;
+  font-size: 30px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+
+.legal h2 {
+  margin: 32px 0 8px;
+  font-size: 18px;
+  color: var(--text);
+}
+
+.legal p,
+.legal ul {
+  margin: 0 0 12px;
+}
+
+.legal ul {
+  padding-left: 20px;
+}
+
+.legal li {
+  margin-bottom: 6px;
+}
+
+.legal a {
+  color: var(--accent);
+}
+
+.legal .legal__updated {
+  margin: 6px 0 24px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.legal__table {
+  margin: 0 0 16px;
+  overflow-x: auto;
+}
+
+.legal__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.legal__table th,
+.legal__table td {
+  min-width: 100px;
+  padding: 10px 12px 10px 0;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.legal__notice {
+  margin-top: 16px;
+  padding: 20px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+}
+
+.legal__notice h3 {
+  margin: 0 0 12px;
+  font-size: 14px;
+  color: var(--text);
 }
