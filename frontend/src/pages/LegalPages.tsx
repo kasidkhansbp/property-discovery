@@ -17,7 +17,7 @@ import { DEFAULT_TITLE } from "../routes";
 
 function LegalPage({ title, children }: { title: string; children: ReactNode }) {
   useEffect(() => {
-    document.title = `${title} · ${DEFAULT_TITLE}`;
+    document.title = `${title} - ${DEFAULT_TITLE}`;
     return () => {
       document.title = DEFAULT_TITLE;
     };

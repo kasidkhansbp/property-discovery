@@ -4,19 +4,21 @@
 //   "table"    - desktop. A compact antd Table (date, kind, price / rating,
 //                details, link / reference), shown inline under an expanded
 //                property.
-//   "timeline" - mobile. An antd Timeline with one Card per event, shown on the
-//                full-screen property screen. A sale card leads with the price
-//                and the change since the previous sale; an EPC card with the
-//                current -> potential rating. Trust in a sale's link to this
-//                UPRN is spelled out in words on fuzzy matches (no tooltips:
-//                they never show on touch screens).
+//   "timeline" - the property screen. One continuous line, spaced by the years
+//                between events, so a home that changed hands often looks busy
+//                and one that was held for decades looks quiet. Sale prices
+//                are the largest text; certificates are quieter. Trust in a
+//                sale's link to this UPRN is spelled out in words on fuzzy
+//                matches (no tooltips: they never show on touch screens).
 
-import { Alert, Button, Card, Flex, Skeleton, Table, Tag, Timeline, Tooltip, Typography } from "antd";
+import { Alert, Button, Flex, Skeleton, Table, Tag, Tooltip, Typography } from "antd";
 import type { ColumnsType } from "antd/es/table";
+import type { CSSProperties } from "react";
 
+import { addressCase } from "../addressCase";
 import { BRAND } from "../AntdTheme";
 import type { EpcEvent, HistoryEvent, SaleEvent } from "../api/properties";
-import { ApiError } from "../api/client";
+import { errorAdvice } from "../errors";
 import { usePropertyHistory } from "../hooks/usePropertyHistory";
 
 const { Text } = Typography;
@@ -43,8 +45,7 @@ const LR_PROPERTY_TYPE: Record<string, string> = {
 };
 const LR_DURATION: Record<string, string> = { F: "Freehold", L: "Leasehold" };
 
-// One colour per kind, shared by the chips and the timeline dots: neutral ink
-// for sales (blue is reserved for brand and action), TPMguild's "verified"
+// One colour per kind for the table's chips: neutral ink for sales (blue is reserved for brand and action), TPMguild's "verified"
 // green for certificates.
 const KIND_COLOR = { sale: BRAND.ink2, epc: BRAND.verified } as const;
 const KIND_WASH = { sale: BRAND.paper3, epc: BRAND.verifiedWash } as const;
@@ -68,16 +69,16 @@ export function formatDate(iso: string | null) {
   return dateFmt.format(new Date(`${iso}T00:00:00Z`));
 }
 
-function join(parts: (string | null | undefined | false)[], sep = " · ") {
+function join(parts: (string | null | undefined | false)[], sep = ", ") {
   return parts.filter(Boolean).join(sep);
 }
 
 function saleAddress(e: SaleEvent) {
-  return join([e.saon, join([e.paon, e.street], " "), e.postcode], ", ");
+  return join([addressCase(join([e.saon, join([e.paon, e.street], " ")])), e.postcode]);
 }
 
 function epcAddress(e: EpcEvent) {
-  return join([e.address1, e.address2, e.address3, e.postcode], ", ");
+  return join([addressCase(join([e.address1, e.address2, e.address3])), e.postcode]);
 }
 
 // "England and Wales: 1900-1929" -> "built 1900-1929"
@@ -97,7 +98,7 @@ function saleDetails(e: SaleEvent) {
 function epcDetails(e: EpcEvent) {
   return join([
     e.total_floor_area != null && `${Math.round(e.total_floor_area)} m²`,
-    join([e.property_type, e.built_form], ", "),
+    join([e.property_type, e.built_form]),
     ageBand(e.construction_age_band),
     e.tenure,
     e.transaction_type,
@@ -116,16 +117,21 @@ export function Rating({ band, size }: { band: string | null; size?: "lg" }) {
   return <span className={`${cls} epc-band--${b.toLowerCase()}`}>{b}</span>;
 }
 
+/** "D → B": the current band, then the band the home could reach. */
 function RatingChange({ e }: { e: EpcEvent }) {
   return (
-    <Flex align="center" gap={4} component="span">
+    <span className="rating-change">
       <Rating band={e.current_energy_rating} />
-      <Text type="secondary" aria-label="could reach">
+      <span className="rating-change__arrow" role="img" aria-label="could reach">
         →
-      </Text>
+      </span>
       <Rating band={e.potential_energy_rating} />
-    </Flex>
+    </span>
   );
+}
+
+function ratingScores(e: EpcEvent) {
+  return `${e.current_energy_efficiency ?? "?"} → ${e.potential_energy_efficiency ?? "?"}`;
 }
 
 // ---- Desktop: table ---------------------------------------------------------
@@ -156,8 +162,8 @@ const TABLE_COLUMNS: ColumnsType<HistoryEvent> = [
       ) : (
         <Flex vertical align="flex-end">
           <RatingChange e={e} />
-          <Text type="secondary" style={{ fontSize: 11 }}>
-            {e.current_energy_efficiency ?? "?"} → {e.potential_energy_efficiency ?? "?"}
+          <Text type="secondary" style={{ fontSize: 13 }}>
+            {ratingScores(e)}
           </Text>
         </Flex>
       ),
@@ -168,7 +174,7 @@ const TABLE_COLUMNS: ColumnsType<HistoryEvent> = [
     render: (_, e) => (
       <>
         <div>{(e.kind === "sale" ? saleDetails(e) : epcDetails(e)) || "-"}</div>
-        <Text type="secondary" style={{ fontSize: 12 }}>
+        <Text type="secondary" style={{ fontSize: 13 }}>
           {e.kind === "sale" ? saleAddress(e) : epcAddress(e)}
         </Text>
       </>
@@ -182,7 +188,7 @@ const TABLE_COLUMNS: ColumnsType<HistoryEvent> = [
       if (e.kind === "epc") {
         return (
           <Tooltip title="Certificate number">
-            <Text type="secondary" className="mono" style={{ fontSize: 12, overflowWrap: "anywhere" }}>
+            <Text type="secondary" style={{ fontSize: 13, overflowWrap: "anywhere" }}>
               {e.certificate_number}
             </Text>
           </Tooltip>
@@ -218,7 +224,7 @@ function HistoryTable({ events }: { events: HistoryEvent[] }) {
   );
 }
 
-// ---- Mobile: timeline -------------------------------------------------------
+// ---- Property screen: timeline -------------------------------------------------------
 
 /** "+£42,000 (+18%) since 2014", or null when either price is missing. */
 function priceChange(e: SaleEvent, prev: SaleEvent | undefined) {
@@ -237,77 +243,85 @@ function SaleBody({ e, prev }: { e: SaleEvent; prev: SaleEvent | undefined }) {
   const details = saleDetails(e);
   const change = priceChange(e, prev);
   return (
-    <Flex vertical gap={2}>
-      <Text strong className="timeline-headline">
+    <>
+      <p className="timeline__price">
         {e.price != null ? priceFmt.format(e.price) : "Price not recorded"}
-      </Text>
+      </p>
       {change && (
-        <Text type={change.type} strong style={{ fontSize: 13 }}>
-          {change.text}
-        </Text>
+        <p className={`timeline__change timeline__change--${change.type}`}>{change.text}</p>
       )}
-      {details && <Text>{details}</Text>}
+      {details && <p className="timeline__details">{details}</p>}
       {e.match_type !== "EXACT" && (
         // A non-exact link is a judgement call: show the address the sale was
         // recorded under, so it can be checked against this property.
         <Alert
           type="warning"
           showIcon
-          style={{ marginTop: 6 }}
-          message={`Approximate match (${e.match_type.toLowerCase()}, score ${e.match_score.toFixed(2)})`}
-          description={`Recorded as: ${saleAddress(e) || "no address"}`}
+          style={{ marginTop: 8 }}
+          message={
+            <>
+              Approximate match ({e.match_type.toLowerCase()}, score {e.match_score.toFixed(2)}).
+              Recorded as: {saleAddress(e) || "no address"}
+            </>
+          }
         />
       )}
-    </Flex>
+    </>
   );
 }
 
 function EpcBody({ e }: { e: EpcEvent }) {
   const details = epcDetails(e);
   return (
-    <Flex vertical gap={2}>
-      <Flex align="center" gap={8} className="timeline-headline timeline-headline--rating">
+    <>
+      <p className="timeline__rating">
         <RatingChange e={e} />
-        <Text type="secondary" style={{ fontSize: 13 }}>
-          {e.current_energy_efficiency ?? "?"} → {e.potential_energy_efficiency ?? "?"}
-        </Text>
-      </Flex>
-      {details && <Text>{details}</Text>}
-      <Text type="secondary" className="mono" style={{ fontSize: 12, overflowWrap: "anywhere" }}>
-        Certificate {e.certificate_number}
-      </Text>
-    </Flex>
+        <span className="timeline__scores">{ratingScores(e)}</span>
+      </p>
+      {details && <p className="timeline__details">{details}</p>}
+      {e.certificate_number && (
+        <p className="timeline__ref">
+          Certificate <span className="mono">{e.certificate_number}</span>
+        </p>
+      )}
+    </>
   );
 }
 
-function HistoryTimeline({ events }: { events: HistoryEvent[] }) {
+/** Years from an event back to the next (older) one; 0 when either is undated. */
+function yearsBetween(e: HistoryEvent, older: HistoryEvent | undefined) {
+  if (!e.date || !older?.date) return 0;
+  const ms = Date.parse(e.date) - Date.parse(older.date);
+  return Math.max(0, ms / (365.25 * 24 * 60 * 60 * 1000));
+}
+
+/** Events newest first. Also drawn on the sign-in page, with example data. */
+export function HistoryTimeline({ events }: { events: HistoryEvent[] }) {
   // Events are newest first, so each sale's previous sale is the next one down.
   const sales = events.filter((e): e is SaleEvent => e.kind === "sale");
   const previousSale = new Map(sales.map((s, i) => [s.transaction_id, sales[i + 1]]));
 
   return (
-    <Timeline
-      className="property-timeline"
-      items={events.map((e) => ({
-        key: eventKey(e),
-        color: KIND_COLOR[e.kind],
-        children: (
-          <Card size="small">
-            <Flex align="center" gap={8} style={{ marginBottom: 4 }}>
-              <KindTag kind={e.kind} label={e.kind === "sale" ? "Sold" : "EPC"} />
-              <Text type="secondary">
-                <time dateTime={e.date ?? undefined}>{formatDate(e.date)}</time>
-              </Text>
-            </Flex>
-            {e.kind === "sale" ? (
-              <SaleBody e={e} prev={previousSale.get(e.transaction_id)} />
-            ) : (
-              <EpcBody e={e} />
-            )}
-          </Card>
-        ),
-      }))}
-    />
+    <ol className="timeline">
+      {events.map((e, i) => (
+        <li
+          key={eventKey(e)}
+          className={`timeline__event timeline__event--${e.kind}`}
+          // The space below an event grows with the years to the next one.
+          style={{ "--years": yearsBetween(e, events[i + 1]).toFixed(2) } as CSSProperties}
+        >
+          <p className="timeline__when">
+            {e.kind === "sale" ? "Sold" : "Energy certificate"}{" "}
+            <time dateTime={e.date ?? undefined}>{formatDate(e.date)}</time>
+          </p>
+          {e.kind === "sale" ? (
+            <SaleBody e={e} prev={previousSale.get(e.transaction_id)} />
+          ) : (
+            <EpcBody e={e} />
+          )}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -315,18 +329,6 @@ function HistoryTimeline({ events }: { events: HistoryEvent[] }) {
 
 function plural(n: number, one: string, many: string) {
   return `${n} ${n === 1 ? one : many}`;
-}
-
-function errorMessage(err: unknown) {
-  if (err instanceof ApiError) {
-    return `Couldn't load history: ${err.message} (HTTP ${err.status}).`;
-  }
-  // fetch() rejects with a TypeError when no response arrived at all: the
-  // gateway is down, the URL is wrong, or the network dropped.
-  if (err instanceof TypeError) {
-    return "Couldn't reach the gateway to load history. Check that it is running, then retry.";
-  }
-  return `Couldn't load history: ${String(err)}.`;
 }
 
 export type HistoryVariant = "table" | "timeline";
@@ -352,7 +354,8 @@ export function PropertyHistory({ uprn, variant }: { uprn: number; variant: Hist
         <Alert
           type="error"
           showIcon
-          message={errorMessage(history.error)}
+          message="Couldn’t load this home’s history."
+          description={errorAdvice(history.error)}
           action={
             <Button size="small" onClick={() => history.refetch()}>
               Retry
@@ -382,14 +385,14 @@ export function PropertyHistory({ uprn, variant }: { uprn: number; variant: Hist
     <div className={cls}>
       <Text type="secondary" className="history__summary">
         {sale_count > 0 ? plural(sale_count, "sale", "sales") : <Text strong>No recorded sales</Text>}
-        {" · "}
+        {sale_count > 0 && epc_count > 0 ? " and " : ", "}
         {epc_count > 0 ? (
           plural(epc_count, "EPC certificate", "EPC certificates")
         ) : (
           <Text strong>No EPC data available</Text>
         )}
         {sale_count === 0 &&
-          " · possibly not sold since 1995, or a sale hasn't been matched to this UPRN"}
+          ". Possibly not sold since 1995, or a sale hasn't been matched to this UPRN."}
       </Text>
       {variant === "timeline" ? (
         <HistoryTimeline events={events} />

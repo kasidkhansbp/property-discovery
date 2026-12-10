@@ -61,7 +61,7 @@ export function PropertySearchBar({
       role="search"
       onSubmit={submit}
     >
-      {/* Sticky on phones (see styles.css); the examples scroll away. */}
+      {/* Sticky on phones (see styles.css). */}
       <div className="property-search__bar">
         <Input
           className="property-search__pill"
@@ -119,27 +119,30 @@ export function PropertySearchBar({
         </Flex>
       )}
 
-      {/* Tappable examples: on a phone, typing one is the slow part. */}
-      <Flex wrap gap={6} align="center" className="property-search__examples">
-        <Typography.Text type="secondary">e.g.</Typography.Text>
-        {EXAMPLES.map((ex) => (
-          <Tag
-            key={ex}
-            className="property-search__example"
-            role="button"
-            tabIndex={0}
-            onClick={() => run(ex)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                run(ex);
-              }
-            }}
-          >
-            {ex}
-          </Tag>
-        ))}
-      </Flex>
+      {/* Tappable examples: on a phone, typing one is the slow part. Home page
+          only: after a search they are just in the way of the results. */}
+      {landing && (
+        <Flex wrap gap={6} align="center" className="property-search__examples">
+          <Typography.Text type="secondary">e.g.</Typography.Text>
+          {EXAMPLES.map((ex) => (
+            <Tag
+              key={ex}
+              className="property-search__example"
+              role="button"
+              tabIndex={0}
+              onClick={() => run(ex)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  run(ex);
+                }
+              }}
+            >
+              {ex}
+            </Tag>
+          ))}
+        </Flex>
+      )}
     </form>
   );
 }

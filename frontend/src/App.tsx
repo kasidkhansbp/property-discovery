@@ -74,7 +74,7 @@ function Layout() {
     return (
       <main className="auth">
         <div className="banner banner--error" role="alert">
-          <strong>Couldn’t reach Before You Buy.</strong>
+          <strong>Couldn’t reach lookbyb.</strong>
           <button type="button" onClick={() => me.refetch()}>
             Retry
           </button>

@@ -1,7 +1,7 @@
 // The property screen (/property/:uprn): one house, full screen. Built from
 // Ant Design components.
 //
-// Built for a phone first: a top bar with Back and Share, then a hero card
+// Built for a phone first: a top bar with Back and Share, then a plain summary
 // (address, key facts, last sale, latest EPC), then the full timeline, then
 // the technical fields tucked into "Data & provenance". On wide screens the
 // hero and provenance sit in a left column beside the timeline.
@@ -10,25 +10,20 @@ import { LeftOutlined, LinkOutlined, ShareAltOutlined } from "@ant-design/icons"
 import {
   Alert,
   Button,
-  Card,
-  Col,
   Collapse,
   Descriptions,
-  Flex,
   Result,
-  Row,
   Skeleton,
-  Statistic,
-  Tag,
   Typography,
 } from "antd";
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 
-import { ApiError } from "../api/client";
+import { addressCase } from "../addressCase";
 import type { EpcEvent, PropertyRow, SaleEvent } from "../api/properties";
 import { MapsLink } from "../components/MapsLink";
 import { formatDate, priceFmt, PropertyHistory, Rating } from "../components/PropertyHistory";
+import { errorAdvice } from "../errors";
 import { useProperty } from "../hooks/useProperty";
 import { usePropertyHistory } from "../hooks/usePropertyHistory";
 import { DEFAULT_TITLE, setLastViewedUprn, type PropertyLinkState } from "../routes";
@@ -45,7 +40,7 @@ function parseUprn(param: string | undefined) {
 }
 
 function headline(row: PropertyRow | null | undefined) {
-  return row?.address_line_1 || "No address on record";
+  return row?.address_line_1 ? addressCase(row.address_line_1) : "No address on record";
 }
 
 export function PropertyPage() {
@@ -62,7 +57,7 @@ export function PropertyPage() {
   }, [uprn]);
 
   useEffect(() => {
-    if (row) document.title = `${headline(row)} · ${DEFAULT_TITLE}`;
+    if (row) document.title = `${headline(row)} - ${DEFAULT_TITLE}`;
     return () => {
       document.title = DEFAULT_TITLE;
     };
@@ -107,14 +102,13 @@ function PageBody({
   }
 
   if (property.isError) {
-    const err = property.error;
     return (
       <div className="property-page__body">
         <Alert
           type="error"
           showIcon
           message="Couldn’t load this property."
-          description={err instanceof ApiError ? `${err.message} (HTTP ${err.status})` : String(err)}
+          description={errorAdvice(property.error)}
           action={
             <Button size="small" danger onClick={() => property.refetch()}>
               Retry
@@ -136,13 +130,13 @@ function PageBody({
       {row ? (
         <Hero row={row} />
       ) : (
-        <Card className="property-hero">
+        <div className="property-hero">
           <Skeleton active paragraph={{ rows: 5 }} />
-        </Card>
+        </div>
       )}
 
       <section className="property-page__timeline" aria-labelledby="timeline-heading">
-        <h2 id="timeline-heading" className="eyebrow section-eyebrow">
+        <h2 id="timeline-heading" className="section-heading">
           History
         </h2>
         <PropertyHistory uprn={uprn} variant="timeline" />
@@ -159,71 +153,59 @@ function Hero({ row }: { row: PropertyRow }) {
   // Events are newest first, so the first of each kind is the latest.
   const lastSale = events.find((e): e is SaleEvent => e.kind === "sale");
   const latestEpc = events.find((e): e is EpcEvent => e.kind === "epc");
-  const place = [row.posttown, row.postcode].filter(Boolean).join(" · ");
-  const facts = [row.property_type, row.built_form, row.country].filter(Boolean) as string[];
+  const place = [row.posttown && addressCase(row.posttown), row.postcode].filter(Boolean).join(", ");
+  const facts = [row.property_type, row.built_form, row.country].filter(Boolean);
   // While history loads, the stats show a skeleton; if it failed, a dash (the
   // timeline below shows the error and a Retry).
-  const lastSoldValue: number | string = history.isError
-    ? "-"
-    : lastSale
-      ? (lastSale.price ?? "-")
-      : "No sales";
-  const epcFallback = history.isError ? "-" : "No EPC";
+  const missing = (text: string) => (
+    <span className="property-stat__none">{history.isError ? "-" : text}</span>
+  );
+  const loading = <Skeleton.Button active size="small" />;
 
   return (
-    <Card className="property-hero" aria-label="Property summary">
-      <Title level={3} style={{ margin: 0 }} type={row.address_line_1 ? undefined : "secondary"} italic={!row.address_line_1}>
+    <section className="property-hero" aria-labelledby="property-address">
+      <Title
+        level={1}
+        id="property-address"
+        className="property-hero__address"
+        type={row.address_line_1 ? undefined : "secondary"}
+      >
         {headline(row)}
       </Title>
-      {place && (
-        <Text type="secondary" style={{ fontSize: 15 }}>
-          {place}
-        </Text>
-      )}
+      {place && <p className="property-hero__place">{place}</p>}
+      {facts.length > 0 && <p className="property-hero__facts">{facts.join(", ")}</p>}
 
-      {facts.length > 0 && (
-        <Flex wrap gap={6} style={{ marginTop: 14 }} aria-label="Key facts">
-          {facts.map((f) => (
-            <Tag key={f} style={{ marginInlineEnd: 0 }}>
-              {f}
-            </Tag>
-          ))}
-        </Flex>
-      )}
+      <dl className="property-stats">
+        <div>
+          <dt>Last sold</dt>
+          <dd className="property-stat__value">
+            {history.isPending
+              ? loading
+              : lastSale
+                ? lastSale.price != null
+                  ? priceFmt.format(lastSale.price)
+                  : missing("Price not recorded")
+                : missing("No recorded sales")}
+          </dd>
+          {lastSale && <dd className="property-stat__date">{formatDate(lastSale.date)}</dd>}
+        </div>
+        <div>
+          <dt>Energy rating</dt>
+          <dd className="property-stat__value">
+            {history.isPending ? (
+              loading
+            ) : latestEpc ? (
+              <Rating band={latestEpc.current_energy_rating} size="lg" />
+            ) : (
+              missing("No certificate")
+            )}
+          </dd>
+          {latestEpc && <dd className="property-stat__date">{formatDate(latestEpc.date)}</dd>}
+        </div>
+      </dl>
 
-      <Row gutter={10} style={{ marginTop: 16 }}>
-        <Col span={12}>
-          <Card size="small" className="property-stat">
-            <Statistic
-              title={<span className="eyebrow">Last sold</span>}
-              loading={history.isPending}
-              value={lastSoldValue}
-              formatter={(v) => (typeof v === "number" ? priceFmt.format(v) : v)}
-              valueStyle={typeof lastSoldValue === "number" ? undefined : { fontSize: 15 }}
-            />
-            {lastSale && <Text type="secondary" style={{ fontSize: 12 }}>{formatDate(lastSale.date)}</Text>}
-          </Card>
-        </Col>
-        <Col span={12}>
-          <Card size="small" className="property-stat">
-            <Statistic
-              title={<span className="eyebrow">Energy rating</span>}
-              loading={history.isPending}
-              value={latestEpc ? " " : epcFallback}
-              valueRender={(node) =>
-                latestEpc ? <Rating band={latestEpc.current_energy_rating} size="lg" /> : node
-              }
-              valueStyle={latestEpc ? undefined : { fontSize: 15 }}
-            />
-            {latestEpc && <Text type="secondary" style={{ fontSize: 12 }}>{formatDate(latestEpc.date)}</Text>}
-          </Card>
-        </Col>
-      </Row>
-
-      <div style={{ marginTop: 14 }}>
-        <MapsLink row={row} variant="button" />
-      </div>
-    </Card>
+      <MapsLink row={row} variant="button" />
+    </section>
   );
 }
 
@@ -254,7 +236,7 @@ function Provenance({ row }: { row: PropertyRow }) {
       items={[
         {
           key: "provenance",
-          label: <span className="eyebrow">Data &amp; provenance</span>,
+          label: "Data & provenance",
           children: (
             <Descriptions
               column={1}

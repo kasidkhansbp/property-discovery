@@ -1,20 +1,21 @@
 // Search results as an antd List, web-search style: a summary line, then per
-// property a small "UPRN · postcode" line, the address as the title, and a
-// line of details. Words from the query are bolded where they start a word in
-// the address.
+// property the address as the title, a line of details and a small UPRN line.
+// Words from the query are bolded where they start a word in the address.
+// Coordinates and sources are left to the property screen ("Data & provenance").
 //
 // What a result does depends on the experience (see useIsDesktop):
-//   desktop - a "Show sales & EPC history" toggle expands the history inline,
+//   desktop - the address links to the property screen; a "Show sales & EPC
+//             history" toggle expands the history inline for a quick look,
 //             next to a Maps link.
 //   mobile  - the whole result is one tap target that opens the property
-//             screen, and the details line drops coordinates and sources
-//             (they are on that screen, under "Data & provenance").
+//             screen.
 
 import { DownOutlined, RightOutlined } from "@ant-design/icons";
 import { Alert, Button, Flex, List, Typography } from "antd";
 import { Fragment, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 
+import { addressCase } from "../addressCase";
 import type { PropertyRow, PropertySearchResult, SearchMode } from "../api/properties";
 import { useIsDesktop } from "../hooks/useIsDesktop";
 import { getLastViewedUprn, propertyLinkState, propertyPath } from "../routes";
@@ -29,11 +30,6 @@ const MODE_LABEL: Record<SearchMode, string> = {
   postcode_and_text: "address within a postcode",
   text: "address text",
 };
-
-const coordFmt = new Intl.NumberFormat("en-GB", {
-  minimumFractionDigits: 5,
-  maximumFractionDigits: 5,
-});
 
 function escapeRegExp(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -58,18 +54,17 @@ function highlight(text: string, q: string): ReactNode {
 function title(row: PropertyRow) {
   // Without an EPC certificate a UPRN has no address, only coordinates.
   if (!row.address_line_1) return "No address on record";
-  return [row.address_line_1, row.posttown].filter(Boolean).join(", ");
+  return [
+    addressCase(row.address_line_1),
+    row.posttown && addressCase(row.posttown),
+    row.postcode,
+  ]
+    .filter(Boolean)
+    .join(", ");
 }
 
-function details(row: PropertyRow, full: boolean) {
-  const parts = [row.property_type, row.built_form, row.country].filter(Boolean);
-  if (full) {
-    if (row.latitude != null && row.longitude != null) {
-      parts.push(`${coordFmt.format(row.latitude)}, ${coordFmt.format(row.longitude)}`);
-    }
-    if (row.address_source) parts.push(`address from ${row.address_source}`);
-  }
-  return parts.join(" · ");
+function details(row: PropertyRow) {
+  return [row.property_type, row.built_form, row.country].filter(Boolean).join(", ");
 }
 
 interface PropertySearchResultsProps {
@@ -112,29 +107,36 @@ export function PropertySearchResults({ result, stale, onShowMore }: PropertySea
   }
 
   function summary(row: PropertyRow) {
+    const address = row.address_line_1 ? highlight(title(row), q) : title(row);
     return (
       <Flex vertical gap={2}>
-        <Text type="secondary" className="mono" style={{ fontSize: 12 }}>
-          {/* UPRNs are identifiers: no thousands separators. */}
-          UPRN {row.uprn}
-          {row.postcode && <> · {highlight(row.postcode, q)}</>}
-        </Text>
         <Typography.Title
-          level={5}
+          level={2}
           className={`result__title${row.address_line_1 ? "" : " result__title--none"}`}
         >
-          {row.address_line_1 ? highlight(title(row), q) : title(row)}
+          {/* On mobile the whole result is already the link. */}
+          {isDesktop ? (
+            <Link to={propertyPath(row.uprn)} state={propertyLinkState(row)}>
+              {address}
+            </Link>
+          ) : (
+            address
+          )}
         </Typography.Title>
-        <Text>{details(row, isDesktop)}</Text>
+        <Text>{details(row)}</Text>
+        {/* UPRNs are identifiers: no thousands separators. */}
+        <Text type="secondary" className="result__uprn">
+          UPRN {row.uprn}
+        </Text>
       </Flex>
     );
   }
 
   return (
     <div className="results">
-      <Text className="results__summary eyebrow">
+      <Text type="secondary" className="results__summary">
         {has_more ? `Top ${items.length}` : items.length}{" "}
-        {items.length === 1 ? "result" : "results"} · searched as {MODE_LABEL[mode]}
+        {items.length === 1 ? "result" : "results"} for {q}
       </Text>
 
       <List<PropertyRow>

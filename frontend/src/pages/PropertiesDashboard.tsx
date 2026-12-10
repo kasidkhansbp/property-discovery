@@ -26,6 +26,7 @@ import { HouseAnimation } from "../components/HouseAnimation";
 import { PropertiesTable } from "../components/PropertiesTable";
 import { EXAMPLES, PropertySearchBar } from "../components/PropertySearchBar";
 import { PropertySearchResults } from "../components/PropertySearchResults";
+import { errorAdvice } from "../errors";
 import { useBrowseCursors } from "../hooks/useBrowseCursors";
 import { PROPERTIES_PAGE_SIZE, usePropertiesPage } from "../hooks/useProperties";
 import {
@@ -42,6 +43,7 @@ const { Text, Title } = Typography;
 // Random picks for an empty "I'm Feeling Lucky": the examples that aren't a bare UPRN.
 const LUCKY_EXAMPLES = EXAMPLES.filter((ex) => !/^\d+$/.test(ex));
 
+/** Raw error with its status code: for the admin table only. */
 function describe(err: unknown) {
   return err instanceof ApiError ? `${err.message} (HTTP ${err.status})` : String(err);
 }
@@ -116,11 +118,10 @@ export function SearchHome() {
             <HouseAnimation />
           </div>
           <Title level={1} id="search-landing-title" className="search-landing__title">
-            {/* Words rise in one by one; "Buy" then turns blue and gets an
-                underline sweep (see styles.css). */}
+            {/* Words rise in one by one (see styles.css). */}
             <span className="landing-word">Before</span>{" "}
             <span className="landing-word">You</span>{" "}
-            <span className="landing-word landing-word--key">Buy</span>
+            <span className="landing-word">Buy</span>
           </Title>
           <Text type="secondary" className="search-landing__sub">
             Search any home by address, postcode or UPRN
@@ -171,8 +172,8 @@ function SearchBody({
       <Alert
         type="error"
         showIcon
-        message="Search failed."
-        description={describe(err)}
+        message="Couldn’t run that search."
+        description={errorAdvice(err)}
         action={
           <Button size="small" danger onClick={() => search.refetch()}>
             Retry
@@ -224,7 +225,6 @@ export function PropertiesTablePage() {
   return (
     <div className="dashboard">
       <section className="search-hero" aria-labelledby="properties-title">
-        <div className="eyebrow">Properties</div>
         <Title level={2} id="properties-title" className="search-hero__title">
           All properties
         </Title>

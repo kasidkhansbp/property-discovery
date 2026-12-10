@@ -107,17 +107,17 @@ export function ApprovalsPage() {
         </div>
       </header>
 
-      <div className="segmented" role="tablist" aria-label="Filter by status">
+      <div className="filter-pills" role="tablist" aria-label="Filter by status">
         {FILTERS.map((f) => (
           <button
             key={f.value}
             type="button"
             role="tab"
             aria-selected={filter === f.value}
-            className={`segmented__item${filter === f.value ? " segmented__item--active" : ""}`}
+            className={`filter-pills__item${filter === f.value ? " filter-pills__item--active" : ""}`}
             onClick={() => setFilter(f.value)}
           >
-            {f.label} <span className="segmented__count">{counts[f.value]}</span>
+            {f.label} <span className="filter-pills__count">{counts[f.value]}</span>
           </button>
         ))}
       </div>

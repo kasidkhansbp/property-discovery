@@ -1,18 +1,19 @@
 // The two screens a visitor sees before they're let in:
-//   SignInPage:  signed out. A landing page that says what Before You Buy is
-//                for (pitch, what you get, an example timeline) beside the
-//                "Continue with Google" card (signing in also requests access)
+//   SignInPage:  signed out. A landing page that says what lookbyb is for
+//                (pitch and an example timeline side by side, then what you
+//                get) with the "Continue with Google" card (signing in also requests access)
 //   PendingPage: signed in but not approved yet (also shown to rejected/revoked
 //                 users, who are never told otherwise)
 
-import { Fragment, useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { logout, signInWithGoogle } from "../api/auth";
 import { ApiError } from "../api/client";
+import type { EpcEvent, HistoryEvent, SaleEvent } from "../api/properties";
 import { GoogleSignInButton, googleSignOut } from "../components/GoogleSignInButton";
 import { HouseAnimation } from "../components/HouseAnimation";
-import { Rating } from "../components/PropertyHistory";
+import { HistoryTimeline } from "../components/PropertyHistory";
 import { SiteFooter } from "../components/SiteFooter";
 import { ME_KEY } from "../hooks/useMe";
 
@@ -23,28 +24,6 @@ function BrandMark() {
       <HouseAnimation width={32} className="house--nav" />
       <span className="appnav__wordmark">lookbyb</span>
     </div>
-  );
-}
-
-const HEADLINE = ["Know", "a", "home's", "history", "before", "you", "buy."];
-
-/** The headline, word by word: each rises in turn and the last ("buy.") ends
- * blue and underlined (.landing-word in styles.css). */
-function AnimatedHeadline() {
-  return (
-    <>
-      {HEADLINE.map((word, i) => (
-        <Fragment key={i}>
-          {i > 0 && " "}
-          <span
-            className={`landing-word${i === HEADLINE.length - 1 ? " landing-word--key" : ""}`}
-            style={{ "--d": `${0.15 + i * 0.07}s` } as CSSProperties}
-          >
-            {word}
-          </span>
-        </Fragment>
-      ))}
-    </>
   );
 }
 
@@ -97,7 +76,7 @@ export function SignInPage() {
         <section className="landing__intro" aria-labelledby="landing-heading">
           <p className="eyebrow">Property research for England and Wales</p>
           <h1 id="landing-heading" className="landing__headline">
-            <AnimatedHeadline />
+            Know a home's history before you buy.
           </h1>
           <p className="landing__lede">
             Look up a home and see every recorded sale and every energy certificate
@@ -122,21 +101,18 @@ export function SignInPage() {
           )}
         </section>
 
+        <ExampleTimeline />
+
         <section className="landing__features" aria-label="What you get">
           <ul className="landing__list">
             {FEATURES.map((f) => (
               <li key={f.title} className="landing__feature">
-                <span className="landing__feature-mark" aria-hidden="true" />
-                <div>
-                  <h3 className="landing__feature-title">{f.title}</h3>
-                  <p className="landing__feature-text">{f.text}</p>
-                </div>
+                <h3 className="landing__feature-title">{f.title}</h3>
+                <p className="landing__feature-text">{f.text}</p>
               </li>
             ))}
           </ul>
         </section>
-
-        <ExampleTimeline />
       </main>
       <SiteFooter />
     </>
@@ -158,44 +134,65 @@ const FEATURES = [
   },
 ];
 
-/** A static, made-up example of the property timeline, so a visitor can see
- * what they get before signing in. Not real data, and labelled as such. */
+function exampleSale(date: string, price: number): SaleEvent {
+  return {
+    kind: "sale",
+    date,
+    price,
+    transaction_id: `example-${date}`,
+    property_type: "S",
+    old_new: "N",
+    duration: "F",
+    saon: null,
+    paon: null,
+    street: null,
+    locality: null,
+    town_city: null,
+    postcode: null,
+    ppd_category: "A",
+    match_type: "EXACT",
+    match_score: 1,
+  };
+}
+
+const EXAMPLE_EPC: EpcEvent = {
+  kind: "epc",
+  date: "2021-01-18",
+  certificate_number: "", // made up, so no number is shown
+  inspection_date: null,
+  current_energy_rating: "D",
+  potential_energy_rating: "B",
+  current_energy_efficiency: 62,
+  potential_energy_efficiency: 84,
+  property_type: "House",
+  built_form: "Semi-Detached",
+  total_floor_area: 88,
+  construction_age_band: null,
+  tenure: null,
+  transaction_type: null,
+  co2_emissions_current: null,
+  address1: null,
+  address2: null,
+  address3: null,
+  postcode: null,
+};
+
+const EXAMPLE_EVENTS: HistoryEvent[] = [
+  exampleSale("2021-03-26", 285000),
+  EXAMPLE_EPC,
+  exampleSale("2014-07-11", 192500),
+  exampleSale("2003-10-03", 121000),
+];
+
+/** The real property timeline drawn with made-up data, so a visitor can see
+ * what they get before signing in. Labelled as an example. */
 function ExampleTimeline() {
   return (
     <section className="landing__example" aria-labelledby="example-heading">
-      <div className="landing__example-head">
-        <h2 id="example-heading" className="eyebrow">
-          What you'll see
-        </h2>
-        <span className="landing__example-tag">Example</span>
-      </div>
-      <p className="landing__example-address">3-bed semi-detached house</p>
-      <ol className="landing__timeline">
-        <li>
-          <span className="landing__when">Mar 2021</span>
-          <span className="landing__what">Sold</span>
-          <span className="landing__value">£285,000</span>
-        </li>
-        <li>
-          <span className="landing__when">Jan 2021</span>
-          <span className="landing__what">EPC certificate</span>
-          <span className="landing__value landing__value--rating">
-            <Rating band="D" />
-            <span aria-label="could reach">→</span>
-            <Rating band="B" />
-          </span>
-        </li>
-        <li>
-          <span className="landing__when">Jul 2014</span>
-          <span className="landing__what">Sold</span>
-          <span className="landing__value">£192,500</span>
-        </li>
-        <li>
-          <span className="landing__when">Oct 2003</span>
-          <span className="landing__what">Sold</span>
-          <span className="landing__value">£121,000</span>
-        </li>
-      </ol>
+      <h2 id="example-heading" className="landing__example-title">
+        Example: a 3-bed semi-detached house
+      </h2>
+      <HistoryTimeline events={EXAMPLE_EVENTS} />
     </section>
   );
 }
