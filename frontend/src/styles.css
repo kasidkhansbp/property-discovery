@@ -73,9 +73,9 @@ button:disabled {
   z-index: 30;
 }
 
+/* Full width, so the logo sits at the page's left edge and the account at the
+   right, whatever the width of the content below. */
 .appnav__inner {
-  max-width: 1200px;
-  margin: 0 auto;
   padding: 0 16px;
   display: flex;
   align-items: center;
@@ -85,13 +85,13 @@ button:disabled {
 
 /* Mobile first: the tabs scroll sideways; the brand tile always shows, the
    wordmark waits for more room. */
-/* Icon + lowercase wordmark, one colour, in a rounded bold face (Nunito,
+/* Icon + wordmark, one colour, in a rounded semibold face (Nunito,
    wordmark only) to match the house's rounded strokes. */
 .appnav__wordmark {
   color: var(--accent);
   font-family: "Nunito", var(--font);
-  font-size: 21px;
-  font-weight: 800;
+  font-size: 27px;
+  font-weight: 600;
   letter-spacing: -0.01em;
   line-height: 1;
   /* Optical: sit the baseline on the house's ground line. */
@@ -121,6 +121,7 @@ button:disabled {
 }
 
 .appnav__tabs {
+  position: relative;
   display: flex;
   gap: 24px;
   overflow-x: auto;
@@ -128,8 +129,15 @@ button:disabled {
 }
 
 @media (min-width: 768px) {
+  /* Equal side columns keep the tabs in the centre of the page. */
   .appnav__inner {
-    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1fr minmax(0, auto) 1fr;
+    padding: 0 24px;
+  }
+
+  .appnav__brand {
+    justify-self: start;
   }
 
   .appnav__tabs {
@@ -139,7 +147,8 @@ button:disabled {
 
 .appnav__tab {
   position: relative;
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   white-space: nowrap;
   text-decoration: none;
   background: transparent;
@@ -153,6 +162,97 @@ button:disabled {
 .appnav__tab:hover,
 .appnav__tab--active {
   color: var(--text);
+}
+
+/* Tab icons (TabIcons.tsx). Every icon rests in its finished state; hovering or
+   opening its tab plays the animation once. Hidden where the tabs are short of
+   room. */
+.tabicon {
+  display: none;
+  width: 26px;
+  height: 26px;
+  margin: -4px 7px -4px 0;
+  flex: none;
+  overflow: visible;
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (min-width: 1000px) {
+  .tabicon {
+    display: block;
+  }
+}
+
+.tabicon * {
+  transform-box: fill-box;
+}
+
+.tabicon__body { fill: var(--accent-weak); }
+.tabicon__solid { fill: var(--accent); stroke: none; }
+.tabicon__spot { transform-origin: center; }
+.tabicon__pin,
+.tabicon__bar,
+.tabicon__house { transform-origin: bottom; }
+.tabicon__eyes,
+.tabicon__badge { transform-origin: center; }
+.tabicon__tick { stroke-dasharray: 1; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.appnav__tab:hover, .appnav__tab--active) .tabicon__pin { animation: tab-pin 0.6s both; }
+  :is(.appnav__tab:hover, .appnav__tab--active) .tabicon__spot { animation: tab-spot 0.6s ease-out both; }
+  :is(.appnav__tab:hover, .appnav__tab--active) .tabicon__bar { animation: tab-bar 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) both; }
+  :is(.appnav__tab:hover, .appnav__tab--active) .tabicon__bar:nth-child(2) { animation-delay: 0.09s; }
+  :is(.appnav__tab:hover, .appnav__tab--active) .tabicon__bar:nth-child(3) { animation-delay: 0.18s; }
+  :is(.appnav__tab:hover, .appnav__tab--active) .tabicon__house { animation: tab-hop 0.45s ease-out both; }
+  :is(.appnav__tab:hover, .appnav__tab--active) .tabicon__eyes { animation: tab-blink 0.7s ease-in-out 0.35s both; }
+  :is(.appnav__tab:hover, .appnav__tab--active) .tabicon__badge { animation: tab-pop 0.4s ease-out both; }
+  :is(.appnav__tab:hover, .appnav__tab--active) .tabicon__tick { animation: tab-tick 0.4s ease-out 0.2s both; }
+}
+
+@keyframes tab-pin {
+  0% { transform: translateY(-12px); animation-timing-function: ease-in; }
+  45% { transform: scale(1.1, 0.85); animation-timing-function: ease-out; }
+  70% { transform: translateY(-3px); animation-timing-function: ease-in; }
+  100% { transform: none; }
+}
+
+@keyframes tab-spot {
+  0% { transform: scaleX(0.3); }
+  45% { transform: scaleX(1.2); }
+  100% { transform: none; }
+}
+
+@keyframes tab-bar {
+  from { transform: scaleY(0.15); }
+}
+
+@keyframes tab-hop {
+  0% { transform: scale(1.06, 0.9); }
+  45% { transform: translateY(-4px); }
+  80% { transform: scale(1.04, 0.95); }
+  100% { transform: none; }
+}
+
+@keyframes tab-blink {
+  0%, 40%, 60%, 100% { transform: none; }
+  20%, 80% { transform: scaleY(0.1); }
+}
+
+@keyframes tab-pop {
+  0% { transform: scale(0.75); }
+  60% { transform: scale(1.1); }
+  100% { transform: none; }
+}
+
+/* Starts just past 1 so the round line cap leaves no dot. */
+@keyframes tab-tick {
+  from { stroke-dashoffset: 1.1; opacity: 0; }
+  10% { opacity: 1; }
+  to { stroke-dashoffset: 0; }
 }
 
 /* Red count on a tab (pending approvals). Inline rather than absolutely
@@ -175,14 +275,30 @@ button:disabled {
   line-height: 1;
 }
 
-.appnav__tab--active::after {
-  content: "";
+/* One underline for all tabs (NavTabs.tsx sets its left and width): it grows
+   in on the first tab opened, then slides from tab to tab. */
+.appnav__underline {
   position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -1px;
+  bottom: 0;
   height: 2px;
   background: var(--text);
+  transition:
+    left 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: underline-grow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes underline-grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .appnav__underline {
+    animation: none;
+    transition: none;
+  }
 }
 
 /* Small mono uppercase label, TPMguild's "eyebrow". */
@@ -1562,7 +1678,7 @@ button.epc-card:hover {
   gap: 14px;
 }
 
-/* Same lockup as the app nav: the house and the "lookbyb" wordmark. */
+/* Same lockup as the app nav: the house and the "Lookbyb" wordmark. */
 .auth__brand {
   display: flex;
   align-items: center;
@@ -1775,6 +1891,14 @@ button.epc-card:hover {
 }
 
 .landing__top { grid-area: top; }
+
+/* The logo at the page's left edge, where the app nav has it. */
+@media (min-width: 768px) {
+  .landing__top {
+    margin-left: calc(50% - 50vw + 24px);
+  }
+}
+
 .landing__intro { grid-area: intro; }
 .landing__card { grid-area: card; }
 .landing__example { grid-area: example; }

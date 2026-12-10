@@ -19,7 +19,9 @@ import { ApiError } from "./api/client";
 import { BrowseCursorsProvider } from "./hooks/useBrowseCursors";
 import { CookieBanner } from "./components/CookieBanner";
 import { HouseAnimation } from "./components/HouseAnimation";
+import { NavTabs } from "./components/NavTabs";
 import { Wordmark } from "./components/Wordmark";
+import { BarsIcon, HouseIcon, PinIcon, TickIcon } from "./components/TabIcons";
 import { SiteFooter } from "./components/SiteFooter";
 import { ME_KEY, useMe } from "./hooks/useMe";
 import { ApprovalsPage, Avatar, usePendingApprovals } from "./pages/ApprovalsPage";
@@ -57,10 +59,10 @@ const queryClient: QueryClient = new QueryClient({
 // everyone else (and the gateway refuses their API calls too). Property search
 // has no tab: it is the home page, reached from the brand link.
 const VIEWS = [
-  { to: "/coverage", label: "UPRN Coverage", prefixes: ["/coverage"], admin: true },
-  { to: "/quality", label: "Data Quality", prefixes: ["/quality"], admin: true },
-  { to: "/properties", label: "Properties", prefixes: ["/properties"], admin: true },
-  { to: "/approvals", label: "Approvals", prefixes: ["/approvals"], admin: true },
+  { to: "/coverage", label: "UPRN Coverage", icon: <PinIcon />, prefixes: ["/coverage"], admin: true },
+  { to: "/quality", label: "Data Quality", icon: <BarsIcon />, prefixes: ["/quality"], admin: true },
+  { to: "/properties", label: "Properties", icon: <HouseIcon />, prefixes: ["/properties"], admin: true },
+  { to: "/approvals", label: "Approvals", icon: <TickIcon />, prefixes: ["/approvals"], admin: true },
 ];
 
 /**
@@ -102,32 +104,17 @@ function AppShell() {
       <nav className="appnav">
         <div className="appnav__inner">
           {/* The brand: the small animated house (HouseAnimation.tsx) and a
-              bold lowercase "lookbyb" wordmark (Wordmark.tsx), both in brand blue. */}
+              "Lookbyb" wordmark (Wordmark.tsx), both in brand blue. */}
           <Link to="/" className="appnav__brand" aria-label="lookbyb home">
             <HouseAnimation width={32} className="house--nav" />
             <Wordmark />
           </Link>
-          <div className="appnav__tabs">
-            {VIEWS.filter((v) => isAdmin || !v.admin).map((v) => {
-              const active = v.prefixes.some((p) => pathname.startsWith(p));
-              const badge = v.to === "/approvals" ? pending : 0;
-              return (
-                <Link
-                  key={v.to}
-                  to={v.to}
-                  className={`appnav__tab${active ? " appnav__tab--active" : ""}`}
-                  aria-current={active ? "page" : undefined}
-                >
-                  {v.label}
-                  {badge > 0 && (
-                    <span className="appnav__badge" aria-label={`${badge} pending`}>
-                      {badge > 99 ? "99+" : badge}
-                    </span>
-                  )}
-                </Link>
-              );
-            })}
-          </div>
+          <NavTabs
+            tabs={VIEWS.filter((v) => isAdmin || !v.admin).map((v) => ({
+              ...v,
+              badge: v.to === "/approvals" ? pending : 0,
+            }))}
+          />
           <div className="appnav__user">
             <span title={me.email}>
               <Avatar user={me} size={28} />

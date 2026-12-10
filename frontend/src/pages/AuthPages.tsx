@@ -18,7 +18,7 @@ import { HistoryTimeline } from "../components/PropertyHistory";
 import { SiteFooter } from "../components/SiteFooter";
 import { ME_KEY } from "../hooks/useMe";
 
-/** The same lockup as the app nav: the animated house and "lookbyb". */
+/** The same lockup as the app nav: the animated house and "Lookbyb". */
 function BrandMark() {
   return (
     <div className="auth__brand">
