@@ -1,7 +1,7 @@
 // Ant Design theme for the screens built with it (the Properties tab, for now).
 //
 // It mirrors TPMguild's design system, the same tokens as the :root block in
-// styles.css: warm paper, near-black ink, one electric-blue accent, sharp 4px
+// styles.css: white paper, near-black ink, one electric-blue accent, sharp 4px
 // corners, Arial, light only. Keep the two in step when a colour changes.
 //
 // Brand colour rule: the blue accent means brand and action only (the Search
@@ -16,7 +16,7 @@ import { ConfigProvider, type ThemeConfig } from "antd";
 import type { ReactNode } from "react";
 
 // TPMguild tokens (names in comments).
-const PAPER = "#fafaf7"; // paper
+const PAPER = "#ffffff"; // paper: plain white, not TPMguild's warm paper
 const PAPER_2 = "#f3f2ec"; // paper-2
 const PAPER_3 = "#eceae2"; // paper-3
 const INK = "#131218"; // ink

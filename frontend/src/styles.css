@@ -1,11 +1,11 @@
 /* Colours, shape and type follow TPMguild's design system (same company, so
-   the products should feel like one family): warm paper, near-black ink, one
+   the products should feel like one family): white paper, near-black ink, one
    electric-blue accent, sharp 4px corners, Arial, mono uppercase eyebrows.
    Values are TPMguild's own tokens; the comments give their names. Light
    only, like TPMguild. The antd theme (AntdTheme.tsx) mirrors these. */
 :root {
-  --bg: #fafaf7; /* paper */
-  --surface: #fafaf7; /* paper: surfaces sit on paper, set apart by lines */
+  --bg: #ffffff; /* paper: plain white, not TPMguild's warm paper */
+  --surface: #ffffff; /* paper: surfaces sit on paper, set apart by lines */
   --surface-2: #f3f2ec; /* paper-2: subtle fills (stats, table heads) */
   --surface-3: #eceae2; /* paper-3 */
   --border: #e8e6df; /* line */
@@ -64,7 +64,7 @@ button:disabled {
 
 /* TPMguild-style nav: translucent paper with blur, ink underline on the active tab. */
 .appnav {
-  background: #fafaf7d9;
+  background: #ffffffd9;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
@@ -1175,7 +1175,7 @@ button:disabled {
   gap: 4px;
   min-height: var(--nav-h);
   padding: env(safe-area-inset-top) 4px 0;
-  background: #fafaf7d9;
+  background: #ffffffd9;
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
