@@ -6,7 +6,8 @@
   * ``GET /properties/search?q=...`` — one search box: a UPRN, a full or
     partial postcode, an address containing a postcode, or free text. Returns
     the top ``limit`` matches (no paging) plus ``has_more``; see
-    ``properties_query.classify_search`` for how the input is read.
+    ``properties_query.classify_search`` for how the input is read. With
+    ``submitted=true`` the search is also recorded in ``search_events``.
   * ``GET /properties/{uprn}/history`` — every Land Registry sale and EPC
     certificate for one UPRN, merged into one timeline, newest first.
 
@@ -17,12 +18,14 @@ The total is the planner's estimate rather than ``count(*)``; see
 from __future__ import annotations
 
 from datetime import date
+from time import perf_counter
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Path, Query
 from psycopg import errors as pg_errors
 from psycopg_pool import ConnectionPool
 
+from ..auth import require_approved
 from ..db import get_pool, run_query, scalar
 from ..properties_query import (
     DEFAULT_LIMIT,
@@ -44,6 +47,7 @@ from ..schemas import (
     PropertySearchResult,
     SaleEvent,
 )
+from ..search_events_repo import record_search
 
 router = APIRouter(prefix="/properties", tags=["properties"])
 
@@ -104,6 +108,8 @@ def list_properties(
 )
 def search_properties(
     pool: Annotated[ConnectionPool, Depends(get_pool)],
+    user: Annotated[dict, Depends(require_approved)],
+    background: BackgroundTasks,
     q: Annotated[
         str,
         Query(
@@ -116,34 +122,76 @@ def search_properties(
         ),
     ],
     limit: Annotated[int, Query(ge=1, le=MAX_SEARCH_LIMIT)] = DEFAULT_SEARCH_LIMIT,
+    submitted: Annotated[
+        bool,
+        Query(
+            description=(
+                "True only when a person typed and submitted this search; it is "
+                "then recorded in search_events"
+            )
+        ),
+    ] = False,
 ) -> PropertySearchResult:
     """Return the best ``limit`` matches for ``q``. There is no paging.
 
     The response's ``mode`` says how ``q`` was read. ``has_more`` means more
     rows match than were returned, so the query should be narrowed.
     """
+    started = perf_counter()
+    mode: str | None = None
+
+    def event(outcome: str, **results) -> dict:
+        return dict(
+            user_id=user["id"],
+            query=q,
+            mode=mode,
+            outcome=outcome,
+            duration_ms=round((perf_counter() - started) * 1000),
+            **results,
+        )
+
+    # FastAPI drops background tasks when a request raises, so failed searches
+    # are recorded before raising; successful ones after the response is sent.
+    def record_failure(outcome: str) -> None:
+        if submitted:
+            record_search(pool, **event(outcome))
+
     try:
         search = classify_search(q)
+        mode = search.mode
         sql, params = build_search_query(search, limit=limit)
     except ValueError as exc:
+        record_failure("invalid")
         raise HTTPException(status_code=422, detail=str(exc)) from exc
 
     try:
         rows = run_query(pool, sql, params, timeout_ms=SEARCH_TIMEOUT_MS)
     except pg_errors.UndefinedTable as exc:
+        record_failure("error")
         raise HTTPException(status_code=404, detail=_NOT_BUILT) from exc
     except pg_errors.QueryCanceled as exc:
+        record_failure("too_broad")
         raise HTTPException(
             status_code=422,
             detail="search too broad: add a postcode or more of the address",
         ) from exc
+    except Exception:
+        record_failure("error")
+        raise
 
     items = [PropertyRow(**row) for row in rows[:limit]]
+    has_more = len(rows) > limit
+    if submitted:
+        background.add_task(
+            record_search,
+            pool,
+            **event("ok", result_count=len(items), has_more=has_more),
+        )
     return PropertySearchResult(
         q=q,
         mode=search.mode,
         limit=limit,
-        has_more=len(rows) > limit,
+        has_more=has_more,
         items=items,
     )
 
