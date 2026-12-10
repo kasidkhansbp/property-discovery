@@ -1,7 +1,7 @@
 // The two screens a visitor sees before they're let in:
 //   SignInPage:  signed out. A landing page that says what lookbyb is for
-//                (pitch and an example timeline side by side, then what you
-//                get) with the "Continue with Google" card (signing in also requests access)
+//                (pitch and an example timeline side by side)
+//                with the "Continue with Google" card (signing in also requests access)
 //   PendingPage: signed in but not approved yet (also shown to rejected/revoked
 //                 users, who are never told otherwise)
 
@@ -102,37 +102,11 @@ export function SignInPage() {
         </section>
 
         <ExampleTimeline />
-
-        <section className="landing__features" aria-label="What you get">
-          <ul className="landing__list">
-            {FEATURES.map((f) => (
-              <li key={f.title} className="landing__feature">
-                <h3 className="landing__feature-title">{f.title}</h3>
-                <p className="landing__feature-text">{f.text}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
       </main>
       <SiteFooter />
     </>
   );
 }
-
-const FEATURES = [
-  {
-    title: "Every recorded sale",
-    text: "Price paid, date, freehold or leasehold and new-build flag for each sale, from HM Land Registry.",
-  },
-  {
-    title: "Every energy certificate",
-    text: "Current and potential EPC rating, floor area, construction age and tenure for each certificate.",
-  },
-  {
-    title: "One home, one record",
-    text: "Sales and certificates are linked to the home's unique property reference number (UPRN), with a map link to its exact location.",
-  },
-];
 
 function exampleSale(date: string, price: number): SaleEvent {
   return {

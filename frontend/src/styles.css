@@ -1753,10 +1753,10 @@ button.epc-card:hover {
 
 /* ---- Sign-in landing page --------------------------------------------------
    Says what lookbyb is for before asking anyone to sign in.
-   Phone: one column (pitch, sign-in, example, features), so the sign-in
+   Phone: one column (pitch, sign-in, example), so the sign-in
    button is reachable without scrolling past the whole pitch.
-   Wide: pitch and sign-in on the left, the example timeline beside them,
-   features in a row underneath. The only entrance motion is the logo house. */
+   Wide: pitch and sign-in on the left, the example timeline beside them.
+   The only entrance motion is the logo house. */
 
 .landing {
   max-width: 1120px;
@@ -1768,15 +1768,13 @@ button.epc-card:hover {
     "top"
     "intro"
     "card"
-    "example"
-    "features";
+    "example";
   gap: 24px;
 }
 
 .landing__top { grid-area: top; }
 .landing__intro { grid-area: intro; }
 .landing__card { grid-area: card; }
-.landing__features { grid-area: features; }
 .landing__example { grid-area: example; }
 
 .landing__intro .eyebrow {
@@ -1819,27 +1817,6 @@ button.epc-card:hover {
   margin: 0;
 }
 
-.landing__list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 20px;
-}
-
-.landing__feature-title {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.landing__feature-text {
-  margin: 4px 0 0;
-  color: var(--muted);
-  max-width: 52ch;
-}
-
 /* The example timeline sits straight on the page, like the real one. */
 .landing__example {
   align-self: start;
@@ -1864,12 +1841,11 @@ button.epc-card:hover {
   .landing {
     padding: 32px 32px 40px;
     grid-template-columns: minmax(0, 1fr) 400px;
-    grid-template-rows: auto auto 1fr auto;
+    grid-template-rows: auto auto 1fr;
     grid-template-areas:
       "top top"
       "intro example"
-      "card example"
-      "features features";
+      "card example";
     column-gap: 72px;
     row-gap: 32px;
   }
@@ -1881,13 +1857,6 @@ button.epc-card:hover {
 
   .landing__card {
     max-width: 400px;
-  }
-
-  .landing__list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 40px;
-    padding-top: 32px;
-    border-top: 1px solid var(--border);
   }
 
   .landing__headline {
