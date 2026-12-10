@@ -13,6 +13,7 @@ import { ApiError } from "../api/client";
 import type { EpcEvent, HistoryEvent, SaleEvent } from "../api/properties";
 import { GoogleSignInButton, googleSignOut } from "../components/GoogleSignInButton";
 import { HouseAnimation } from "../components/HouseAnimation";
+import { Wordmark } from "../components/Wordmark";
 import { HistoryTimeline } from "../components/PropertyHistory";
 import { SiteFooter } from "../components/SiteFooter";
 import { ME_KEY } from "../hooks/useMe";
@@ -22,7 +23,7 @@ function BrandMark() {
   return (
     <div className="auth__brand">
       <HouseAnimation width={32} className="house--nav" />
-      <span className="appnav__wordmark">lookbyb</span>
+      <Wordmark />
     </div>
   );
 }

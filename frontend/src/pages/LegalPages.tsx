@@ -10,6 +10,7 @@ import { useEffect, type ReactNode } from "react";
 import { Link, ScrollRestoration } from "react-router-dom";
 
 import { HouseAnimation } from "../components/HouseAnimation";
+import { Wordmark } from "../components/Wordmark";
 import { SiteFooter } from "../components/SiteFooter";
 import { openCookieSettings } from "../consent";
 import { LEGAL_UPDATED, OPERATOR } from "../legal";
@@ -29,9 +30,7 @@ function LegalPage({ title, children }: { title: string; children: ReactNode }) 
         <div className="appnav__inner">
           <Link to="/" className="appnav__brand" aria-label="lookbyb home">
             <HouseAnimation width={32} className="house--nav" />
-            <span className="appnav__wordmark" aria-hidden="true">
-              lookbyb
-            </span>
+            <Wordmark />
           </Link>
         </div>
       </header>

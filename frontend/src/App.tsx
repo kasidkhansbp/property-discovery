@@ -19,6 +19,7 @@ import { ApiError } from "./api/client";
 import { BrowseCursorsProvider } from "./hooks/useBrowseCursors";
 import { CookieBanner } from "./components/CookieBanner";
 import { HouseAnimation } from "./components/HouseAnimation";
+import { Wordmark } from "./components/Wordmark";
 import { SiteFooter } from "./components/SiteFooter";
 import { ME_KEY, useMe } from "./hooks/useMe";
 import { ApprovalsPage, Avatar, usePendingApprovals } from "./pages/ApprovalsPage";
@@ -101,12 +102,10 @@ function AppShell() {
       <nav className="appnav">
         <div className="appnav__inner">
           {/* The brand: the small animated house (HouseAnimation.tsx) and a
-              bold lowercase "lookbyb" wordmark, both in brand blue. */}
+              bold lowercase "lookbyb" wordmark (Wordmark.tsx), both in brand blue. */}
           <Link to="/" className="appnav__brand" aria-label="lookbyb home">
             <HouseAnimation width={32} className="house--nav" />
-            <span className="appnav__wordmark" aria-hidden="true">
-              lookbyb
-            </span>
+            <Wordmark />
           </Link>
           <div className="appnav__tabs">
             {VIEWS.filter((v) => isAdmin || !v.admin).map((v) => {

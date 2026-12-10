@@ -98,6 +98,15 @@ button:disabled {
   transform: translateY(1px);
 }
 
+/* The "oo": the house's eyes (.house__eyes), as tall as the letters. */
+.wordmark__eyes {
+  display: inline-block;
+  width: 0.89em;
+  height: 0.56em;
+  margin: 0 0.06em;
+  vertical-align: -0.02em;
+}
+
 .appnav__brand {
   display: flex;
   align-items: center;
@@ -860,6 +869,7 @@ button:disabled {
   .search-landing *,
   .search-landing *::after,
   .house *,
+  .wordmark__eyes *,
   .results {
     animation: none !important;
     transition: none !important;
