@@ -775,16 +775,15 @@ button:disabled {
 }
 
 /* ---- The house (HouseAnimation.tsx) ----
-   Ground, walls, roof, chimney and door draw in turn (each stroke is one
-   pathLength, so dashoffset 1 -> 0 draws it), the windows light up warm,
+   Ground, walls, roof and chimney draw in turn (each stroke is one
+   pathLength, so dashoffset 1 -> 0 draws it), the eyes open,
    then smoke keeps drifting gently from the chimney. */
 .house {
   display: block;
   overflow: visible;
 }
 
-.house__lines path,
-.house__window {
+.house__lines path {
   stroke: var(--accent);
   stroke-width: 3;
   stroke-linecap: round;
@@ -798,23 +797,21 @@ button:disabled {
 .house__walls { animation-delay: 0.2s; }
 .house__roof { animation-delay: 0.45s; }
 .house__chimney { animation-delay: 0.75s; }
-.house__door { animation-delay: 0.9s; }
 
-.house__window {
-  fill: #f5b83d;
-  fill-opacity: 0;
-  animation:
-    house-draw 0.4s ease-out 1.05s forwards,
-    house-light 0.5s ease-out 1.45s forwards;
+/* Solid, not outlined, so they stay clear at nav size. */
+.house__eyes {
+  fill: var(--accent);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: house-eyes-open 0.3s ease-out 1.1s backwards;
 }
 
-.house__window + .house__window {
-  animation-delay: 1.15s, 1.65s;
+.house__glint {
+  fill: var(--surface);
 }
 
 /* Nav size: bold strokes (about 2.5px at 32px wide), like a logo mark. */
-.house--nav .house__lines path,
-.house--nav .house__window {
+.house--nav .house__lines path {
   stroke-width: 9;
 }
 
@@ -828,12 +825,6 @@ button:disabled {
   }
 }
 
-@keyframes house-light {
-  to {
-    fill-opacity: 1;
-  }
-}
-
 .house__smoke circle {
   fill: var(--border-strong);
   opacity: 0;
@@ -844,6 +835,12 @@ button:disabled {
 
 .house__smoke circle:nth-child(2) { animation-delay: 2.8s; }
 .house__smoke circle:nth-child(3) { animation-delay: 3.8s; }
+
+@keyframes house-eyes-open {
+  from {
+    transform: scaleY(0);
+  }
+}
 
 @keyframes house-smoke {
   0% {
@@ -868,14 +865,9 @@ button:disabled {
     transition: none !important;
   }
 
-  /* No motion: show the finished house, lights on, no smoke. */
-  .house__lines path,
-  .house__window {
+  /* No motion: show the finished house, no smoke. */
+  .house__lines path {
     stroke-dashoffset: 0;
-  }
-
-  .house__window {
-    fill-opacity: 1;
   }
 }
 
