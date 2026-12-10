@@ -18,12 +18,14 @@ from .quality import (
     key_duplication_quality,
     quality_tables,
 )
+from .search_events import SearchEvents
 from .users import USER_ROLES, USER_STATUSES, Users
 
 __all__ = [
     "Users",
     "USER_STATUSES",
     "USER_ROLES",
+    "SearchEvents",
     "LandRegistrySales",
     "EpcDomesticCertificates",
     "OsOpenUprn",
