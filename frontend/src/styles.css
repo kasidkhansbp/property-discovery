@@ -1756,7 +1756,7 @@ button.epc-card:hover {
    Phone: one column (pitch, sign-in, example), so the sign-in
    button is reachable without scrolling past the whole pitch.
    Wide: pitch and sign-in on the left, the example timeline beside them.
-   The only entrance motion is the logo house. */
+   Entrance motion: the logo house, then the example timeline playing once. */
 
 .landing {
   max-width: 1120px;
@@ -1817,9 +1817,11 @@ button.epc-card:hover {
   margin: 0;
 }
 
-/* The example timeline sits straight on the page, like the real one. */
+/* The example timeline sits straight on the page, like the real one, drawn
+   about 5% smaller. */
 .landing__example {
   align-self: start;
+  zoom: 0.945;
 }
 
 .landing__example-title {
@@ -1828,8 +1830,52 @@ button.epc-card:hover {
   font-weight: 600;
 }
 
+/* The example plays like a history: from the oldest sale at the bottom, the
+   line grows up to each event and its dot and text appear as it arrives.
+   Every animation only sets a "from", so without motion all of it just shows. */
+.landing__example .timeline__event {
+  --at: calc(0.3s + var(--step, 0) * 0.55s);
+}
+
+.landing__example .timeline__event:nth-last-child(2) { --step: 1; }
+.landing__example .timeline__event:nth-last-child(3) { --step: 2; }
+.landing__example .timeline__event:nth-last-child(4) { --step: 3; }
+
+.landing__example .timeline__event > * {
+  animation: example-text 0.35s ease-out var(--at) backwards;
+}
+
+.landing__example .timeline__event::after {
+  animation: example-dot 0.3s ease-out var(--at) backwards;
+}
+
+.landing__example .timeline__event:not(:last-child)::before {
+  transform-origin: bottom;
+  animation: example-line 0.4s ease-in-out calc(var(--at) - 0.35s) backwards;
+}
+
+/* Held on the first frame until it scrolls into view (ExampleTimeline). */
+.landing__example:not(.landing__example--playing) .timeline__event > *,
+.landing__example:not(.landing__example--playing) .timeline__event::before,
+.landing__example:not(.landing__example--playing) .timeline__event::after {
+  animation-play-state: paused;
+}
+
+@keyframes example-text {
+  from { opacity: 0; }
+}
+
+@keyframes example-dot {
+  from { transform: scale(0); }
+}
+
+@keyframes example-line {
+  from { transform: scaleY(0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .landing *,
+  .landing *::before,
   .landing *::after,
   .auth * {
     animation: none !important;
@@ -1840,7 +1886,7 @@ button.epc-card:hover {
 @media (min-width: 960px) {
   .landing {
     padding: 32px 32px 40px;
-    grid-template-columns: minmax(0, 1fr) 400px;
+    grid-template-columns: minmax(0, 1fr) 378px;
     grid-template-rows: auto auto 1fr;
     grid-template-areas:
       "top top"

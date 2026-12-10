@@ -5,7 +5,7 @@
 //   PendingPage: signed in but not approved yet (also shown to rejected/revoked
 //                 users, who are never told otherwise)
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { logout, signInWithGoogle } from "../api/auth";
@@ -159,10 +159,33 @@ const EXAMPLE_EVENTS: HistoryEvent[] = [
 ];
 
 /** The real property timeline drawn with made-up data, so a visitor can see
- * what they get before signing in. Labelled as an example. */
+ * what they get before signing in. Labelled as an example. It plays once from
+ * the oldest sale up to the latest (styles.css), starting when it's on screen:
+ * on a phone it begins below the fold. */
 function ExampleTimeline() {
+  const ref = useRef<HTMLElement>(null);
+  const [seen, setSeen] = useState(false);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        setSeen(true);
+        observer.disconnect();
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(ref.current);
+    return () => observer.disconnect();
+  }, []);
+
   return (
-    <section className="landing__example" aria-labelledby="example-heading">
+    <section
+      ref={ref}
+      className={`landing__example${seen ? " landing__example--playing" : ""}`}
+      aria-labelledby="example-heading"
+    >
       <h2 id="example-heading" className="landing__example-title">
         Example: a 3-bed semi-detached house
       </h2>
